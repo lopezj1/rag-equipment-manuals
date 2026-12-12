@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Maintenance - {{ item.name }}{% endblock %}
+{% block head %}{% include "maintenance/_style.html" %}{% endblock %}
+{% block content %}
+<h1>Maintenance schedule: {{ item.name }}</h1>
+<p class="hint">
+  Proposed tasks come from this item's indexed manuals. Nothing is written to Homebox until
+  you accept a task; each accepted task becomes a scheduled maintenance entry with its next
+  due date, and Homebox notifies you when it is due.
+</p>
+<div class="mnt-actions">
+  <button hx-post="/maintenance/review/{{ asset_id }}/extract" hx-target="#tasks"
+          hx-disabled-elt="this">Extract from manuals<span class="htmx-indicator"> ...</span></button>
+  <button class="secondary" hx-post="/maintenance/recur/{{ asset_id }}" hx-target="#tasks"
+          hx-disabled-elt="this">Check for completed tasks</button>
+  <a href="/maintenance/meter/{{ asset_id }}">Meter readings</a>
+</div>
+<div id="tasks">
+  {% include "maintenance/_tasks.html" %}
+</div>
+{% endblock %}

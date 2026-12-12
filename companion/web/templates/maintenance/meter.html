@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Meter - {{ item.name }}{% endblock %}
+{% block head %}{% include "maintenance/_style.html" %}{% endblock %}
+{% block content %}
+<h1>Meter readings: {{ item.name }}</h1>
+<p class="hint">
+  Usage-based tasks (engine hours, miles, km) are scheduled from the average usage between
+  readings. Enter a reading now and then; each one updates the estimated due dates in Homebox.
+  <a href="/maintenance/review/{{ asset_id }}">Back to the maintenance schedule</a>
+</p>
+<div id="meter" class="mnt-meter">
+  {% include "maintenance/_meter.html" %}
+</div>
+{% endblock %}

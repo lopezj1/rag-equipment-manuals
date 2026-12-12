@@ -1,0 +1,53 @@
+<article id="task-{{ t.id }}" class="mnt-task {{ t.status }}">
+  {% if task_error %}<p class="notice error">{{ task_error }}</p>{% endif %}
+  {% if t.status == "proposed" %}
+  <form hx-target="#task-{{ t.id }}" hx-swap="outerHTML">
+    <div class="mnt-grid">
+      <label class="wide">Task
+        <input type="text" name="task" value="{{ t.task }}" required maxlength="200"></label>
+      <label>Every
+        <span class="mnt-interval">
+          <input type="number" name="interval_value" value="{{ '%g' % t.interval_value }}"
+                 min="0" step="any" required aria-label="Interval">
+          <select name="interval_unit" aria-label="Interval unit">
+            {% for u in units %}<option value="{{ u }}" {% if u == t.interval_unit %}selected{% endif %}>{{ u }}</option>{% endfor %}
+          </select>
+        </span></label>
+      {% if t.interval_unit.is_usage %}
+      <label>Last done at ({{ t.interval_unit }})
+        <input type="number" name="last_done_reading" min="0" step="any"
+               placeholder="latest meter reading"></label>
+      {% else %}
+      <label>Last done
+        <input type="date" name="last_done_date" max="{{ today.isoformat() }}"
+               placeholder="today"></label>
+      {% endif %}
+      <label class="wide">Parts / fluids
+        <input type="text" name="parts_fluids" value="{{ t.parts_fluids }}" maxlength="500"></label>
+      <label class="wide">Notes
+        <input type="text" name="notes" value="{{ t.notes }}" maxlength="1000"></label>
+    </div>
+    <p>{% include "maintenance/_source.html" %}</p>
+    <div class="mnt-actions">
+      <button type="button" hx-post="/maintenance/tasks/{{ t.id }}/accept" hx-disabled-elt="this">Accept</button>
+      <button type="button" class="secondary" hx-post="/maintenance/tasks/{{ t.id }}/save">Save</button>
+      <button type="button" class="secondary" hx-post="/maintenance/tasks/{{ t.id }}/reject">Reject</button>
+    </div>
+    <p class="mnt-meta">Blank "last done" means today{% if t.interval_unit.is_usage %} (the latest meter reading){% endif %}.</p>
+  </form>
+  {% else %}
+  <h3>{{ t.task }} <span class="status">({{ t.status }})</span></h3>
+  <div class="mnt-meta">Every {{ t.interval_text }}
+    {% if t.parts_fluids %} &middot; {{ t.parts_fluids }}{% endif %}
+    {% if t.notes %} &middot; {{ t.notes }}{% endif %}</div>
+  {% if t.status == "accepted" %}
+  <div class="mnt-meta">
+    {% if t.next_due %}Next due {{ t.next_due.isoformat() }} (scheduled in Homebox)
+    {% else %}Waiting for meter readings to estimate the due date{% endif %}
+    {% if t.last_done_date %} &middot; last done {{ t.last_done_date.isoformat() }}{% endif %}
+    {% if t.last_done_reading is not none %} &middot; last done at {{ '%g' % t.last_done_reading }} {{ t.interval_unit }}{% endif %}
+  </div>
+  {% endif %}
+  <p>{% include "maintenance/_source.html" %}</p>
+  {% endif %}
+</article>
