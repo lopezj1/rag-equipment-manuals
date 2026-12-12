@@ -8,6 +8,8 @@ Idempotency, keyed by the attachment's content hash:
 - same attachment, same bytes: nothing is parsed or embedded again (item metadata such as a
   changed asset id is updated in place);
 - same attachment, new bytes: re-indexed, the old chunks are replaced;
+- another attachment with the same bytes (one PDF attached to two items): its chunks and
+  vectors are copied, so each attachment is searchable under its own item;
 - ``delete``: chunks and the stored PDF are removed.
 
 ``metadata`` keys read by ``index``: ``content_hash`` and ``filename`` (always present), and
@@ -106,6 +108,18 @@ class ManualIndexer:
             await asyncio.to_thread(self.store.update_item, record)
             log.info("%s unchanged (%s), not re-indexed", attachment_id, content_hash[:12])
             return
+
+        # The same PDF attached to another item: reuse its chunks and vectors, so each
+        # attachment is searchable under its own item without parsing twice.
+        twin = await asyncio.to_thread(
+            self.store.other_attachment_with_hash, content_hash, attachment_id
+        )
+        if twin is not None:
+            await asyncio.to_thread(self._store_pdf, attachment_id, pdf_path)
+            copied = await asyncio.to_thread(self.store.copy_document, twin, record)
+            if copied:
+                log.info("indexed %s from %s (same bytes): %d chunks", attachment_id, twin, copied)
+                return
 
         elements = await asyncio.to_thread(self.parser.parse, pdf_path)
         chunks = chunk_elements(elements, max_chars=self.max_chunk_chars)

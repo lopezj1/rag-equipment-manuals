@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
+import struct
 import threading
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -209,6 +210,38 @@ class ChunkStore:
                     "INSERT INTO manual_vectors (chunk_id, embedding, item_id) VALUES (?, ?, ?)",
                     (cur.lastrowid, sqlite_vec.serialize_float32(vector), doc.item_id or ""),
                 )
+
+    def other_attachment_with_hash(self, content_hash: str, attachment_id: str) -> str | None:
+        """Another attachment already indexed from the same bytes (same PDF, other item)."""
+        with self._lock:
+            row = self._conn.execute(
+                """SELECT attachment_id FROM manual_documents
+                   WHERE content_hash = ? AND attachment_id != ? LIMIT 1""",
+                (content_hash, attachment_id),
+            ).fetchone()
+        return row[0] if row else None
+
+    def copy_document(self, source_attachment_id: str, doc: DocumentRecord) -> int:
+        """Index ``doc`` with the chunks and vectors of an attachment with the same bytes,
+        without parsing or embedding again. Returns the number of chunks copied."""
+        with self._lock:
+            rows = self._conn.execute(
+                """SELECT c.page, c.section, c.kind, c.text, c.chunk_hash, v.embedding
+                   FROM manual_chunks c JOIN manual_vectors v ON v.chunk_id = c.id
+                   WHERE c.attachment_id = ? ORDER BY c.id""",
+                (source_attachment_id,),
+            ).fetchall()
+            pages = self._conn.execute(
+                "SELECT pages FROM manual_documents WHERE attachment_id = ?",
+                (source_attachment_id,),
+            ).fetchone()
+        if not rows:
+            return 0
+        doc.pages = pages[0] if pages else None
+        chunks = [ChunkDraft(r["text"], r["page"], r["section"], r["kind"]) for r in rows]
+        vectors = [list(struct.unpack(f"{self.dim}f", r["embedding"])) for r in rows]
+        self.replace(doc, chunks, vectors)
+        return len(chunks)
 
     def update_item(self, doc: DocumentRecord) -> None:
         """Re-point an unchanged document at new item metadata (no re-embedding)."""

@@ -122,3 +122,7 @@ the pipeline works on this host; they say nothing about retrieval quality on rea
 - Contract for the Homebox sync (#3): call `Indexer.index(attachment_id, item_id, pdf, metadata)`
   with `metadata` holding `content_hash`, `filename` and, when known, `asset_id`,
   `manufacturer` and `model`; call `Indexer.delete(attachment_id)` when an attachment goes.
+  Indexing is per attachment id: one PDF attached to two items is searchable under both (the
+  second attachment copies the first one's chunks and vectors instead of parsing again).
+- `GET /manuals/{attachment_id}.pdf` looks in the Homebox item cache first (cached content
+  hash -> `IngestService.path_for`), then the indexer's copy, then the ingest ledger.

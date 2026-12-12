@@ -184,3 +184,25 @@ def test_store_shares_the_companion_db_with_the_ledger(tmp_path):
     assert store.chunk_count() == 0 and ledger.get("h") is not None
     store.close()
     ledger.close()
+
+
+async def test_same_pdf_on_two_items_is_searchable_under_both(tmp_path, manuals):
+    """The Homebox sync indexes per attachment; one PDF can be attached to two items."""
+    pdf = manuals["mower-m20.pdf"]
+    parser = ListParser([Element("text", "Sharpen the blade every 25 hours.", 3)])
+    p = make_pipeline(tmp_path, parser=parser)
+    await p.indexer.index("att-a", "item-a", pdf, meta(pdf, asset_id="000-010"))
+    await p.indexer.index("att-b", "item-b", pdf, meta(pdf, asset_id="000-011"))
+    assert len(parser.calls) == 1 and p.embedder.calls == 1  # second one copied
+
+    [a] = await p.retriever.search("blade", item_id="item-a")
+    [b] = await p.retriever.search("blade", item_id="item-b")
+    assert (a.attachment_id, a.page, a.metadata["asset_id"]) == ("att-a", 3, "000-010")
+    assert (b.attachment_id, b.page, b.metadata["asset_id"]) == ("att-b", 3, "000-011")
+    assert a.text == b.text and a.score == pytest.approx(b.score)
+    assert (tmp_path / "manuals" / "att-b.pdf").is_file()
+
+    await p.indexer.delete("att-a")
+    assert await p.retriever.search("blade", item_id="item-a") == []
+    assert await p.retriever.search("blade", item_id="item-b")
+    assert await p.indexer.is_indexed(sha256_hex(pdf.read_bytes()))

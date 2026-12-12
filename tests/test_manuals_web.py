@@ -80,3 +80,31 @@ def test_default_backend_starts_without_keys_or_models(settings):
         assert c.get("/health").status_code == 200
         r = c.post("/chat", data={"question": "oil?"})
         assert "could not find" in r.text
+
+
+def test_manual_found_through_ledger_for_direct_uploads(client, pdf):
+    """With an indexer that keeps no copy, the upload stored by hash is served."""
+    client.post("/documents", files={"file": ("x100.pdf", pdf, "application/pdf")})
+    r = client.get(f"/manuals/{local_attachment_id(sha256_hex(pdf))}.pdf")
+    assert r.status_code == 200 and r.content == pdf
+
+
+def test_manual_found_through_homebox_item_cache(client, pdf):
+    """Synced manuals (#3): attachment id -> cached content hash -> IngestService.path_for."""
+    from types import SimpleNamespace
+
+    services = client.app.state.services
+    content_hash = sha256_hex(pdf)
+    path = services.ingest.path_for(content_hash)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pdf)
+
+    class Cache:
+        def get_attachment(self, attachment_id):
+            if attachment_id != "0b5e-uuid":
+                raise KeyError(attachment_id)
+            return SimpleNamespace(content_hash=content_hash)
+
+    services.homebox_sync = SimpleNamespace(cache=Cache())
+    assert client.get("/manuals/0b5e-uuid.pdf").content == pdf
+    assert client.get("/manuals/other-uuid.pdf").status_code == 404
