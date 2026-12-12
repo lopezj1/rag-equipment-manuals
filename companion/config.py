@@ -97,8 +97,22 @@ class SearchSettings(BaseSettings):
 
     model_config = _config("SEARCH_")
 
+    #: Only ``claude_web_search`` exists; Brave/Tavily can be added as further providers.
     provider: str = "claude_web_search"
+    #: Candidates shown per search.
     max_results: int = 5
+    #: Claude web search: most searches per request (``max_uses`` of the server tool).
+    max_uses: int = 5
+    #: Claude web search: ``output_config.effort`` (``low`` | ``medium`` | ``high`` ...).
+    effort: str = "medium"
+    #: Largest PDF the finder downloads.
+    max_download_mb: int = 50
+    #: Per-request timeout for robots.txt and PDF downloads, in seconds.
+    fetch_timeout_s: float = 30.0
+    #: Sent with every finder request; names the project, no personal details.
+    user_agent: str = (
+        "rag-equipment-manuals-finder/0.1 (+https://github.com/lopezj1/rag-equipment-manuals)"
+    )
 
 
 class LegacyRagSettings(BaseSettings):
