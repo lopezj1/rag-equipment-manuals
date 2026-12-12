@@ -21,7 +21,8 @@
     {% endif %}
     <div class="ask-row">
       <input name="question" type="text" required maxlength="2000" autocomplete="off"
-             enterkeyhint="send" placeholder="Ask a question..." aria-label="Question">
+             enterkeyhint="send" placeholder="Ask a question..." aria-label="Question"
+             value="{{ question_prefill or '' }}">
       <button type="submit">Ask<span class="htmx-indicator"> ...</span></button>
     </div>
   </form>

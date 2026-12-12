@@ -103,8 +103,9 @@ def test_ambiguous_item_asks_which_one(client, homebox, llm):
     homebox.add_item("Kubota BX2380 Tractor", id="item-kubota")
     r = client.post("/chat", data={"question": "what oil does the tractor take?"})
     assert "Which one do you mean?" in r.text
-    assert 'name="item_id" value="item-tractor"' in r.text
-    assert 'name="item_id" value="item-kubota"' in r.text
+    assert '"item_id": "item-tractor"' in r.text and '"item_id": "item-kubota"' in r.text
+    # No extra question inputs: QR quick-question buttons fill the first one (the chat box).
+    assert 'name="question"' not in r.text
     assert "data-stream" not in r.text and llm.calls == []
     # Choosing one answers the same question about that item.
     ex = ask(client, "what oil does the tractor take?", item_id="item-tractor")
@@ -174,3 +175,35 @@ def test_item_page_without_homebox(settings, indexer, retriever, llm):
     with TestClient(app) as c:
         assert c.get("/item/000-001").status_code == 503
         assert c.get("/").status_code == 200
+
+
+def test_question_prefill_and_single_question_input(client):
+    r = client.get("/", params={"q": "How do I <change> the oil?"})
+    assert 'value="How do I &lt;change&gt; the oil?"' in r.text
+    r = client.get("/item/000-001", params={"q": "Oil?"})
+    assert r.text.count('name="question"') == 1 and 'value="Oil?"' in r.text
+
+
+def test_item_page_uses_labels_context(client, monkeypatch, tmp_path):
+    from companion.web.routes import items as items_route
+
+    seen = {}
+
+    async def fake_ctx(item, homebox, settings):
+        seen["args"] = (item.id, homebox is not None, settings is not None)
+        return {"next_due": "2027-01-05"}
+
+    monkeypatch.setattr(items_route, "item_page_context", fake_ctx)
+    tpl = items_route.templates.env.loader.searchpath[0]
+    partial = tmp_path / "next_maintenance.html"
+    partial.write_text("NEXT={{ next_due }} ITEM={{ item.name }}")
+    monkeypatch.setattr(items_route.templates.env.loader, "searchpath", [str(tmp_path / "t"), tpl])
+    (tmp_path / "t" / "partials").mkdir(parents=True)
+    partial.rename(tmp_path / "t" / "partials" / "next_maintenance.html")
+    items_route.templates.env.cache.clear()
+    try:
+        r = client.get("/item/000-001")
+    finally:
+        items_route.templates.env.cache.clear()
+    assert seen["args"] == ("item-tractor", True, True)
+    assert "NEXT=2027-01-05 ITEM=John Deere 1025R Tractor" in r.text

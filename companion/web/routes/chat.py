@@ -33,7 +33,10 @@ def _set_cookie(response: Response, session_id: str) -> None:
 
 
 @router.get("/", response_class=HTMLResponse)
-async def chat_page(request: Request, services: ServicesDep, item: str | None = None) -> Response:
+async def chat_page(
+    request: Request, services: ServicesDep, item: str | None = None, q: str | None = None
+) -> Response:
+    """``?item=<id>`` preselects an item, ``?q=<text>`` prefills the question."""
     items = []
     try:
         items = await services.chat.items.items()
@@ -42,7 +45,12 @@ async def chat_page(request: Request, services: ServicesDep, item: str | None = 
     return templates.TemplateResponse(
         request,
         "chat.html",
-        {"documents": services.ingest.documents(), "items": items, "selected_item_id": item},
+        {
+            "documents": services.ingest.documents(),
+            "items": items,
+            "selected_item_id": item,
+            "question_prefill": (q or "")[:2000],
+        },
     )
 
 
