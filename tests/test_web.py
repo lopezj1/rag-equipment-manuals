@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from companion.web.factory import ROUTERS
+from tests.chat_support import ask
 
 
 def test_health(client):
@@ -23,26 +24,26 @@ def test_chat_page_renders(client):
 
 
 def test_chat_answers_with_sources(client, llm):
-    r = client.post("/chat", data={"question": "What engine oil does it need?"})
-    assert r.status_code == 200
-    assert "Use SAE 10W-30, 2.5 quarts." in r.text
-    assert "att-tractor" in r.text and "page 42" in r.text
+    llm.reply = "Use SAE 10W-30, 2.5 quarts [1]."
+    ex = ask(client, "What engine oil does it need?")
+    assert ex.streamed == "Use SAE 10W-30, 2.5 quarts [1]."
+    assert 'href="/manuals/att-tractor.pdf#page=42"' in ex.done
+    assert "att-tractor, page 42" in ex.done  # no Homebox title known: falls back to the id
     system, messages = llm.calls[0]
     assert "excerpts" in system
     assert "Capacity 2.5 quarts" in messages[-1].content
 
 
 def test_chat_without_matches_skips_llm(client, llm):
-    r = client.post("/chat", data={"question": "zzz qqq"})
-    assert "could not find" in r.text
+    assert "could not find" in ask(client, "zzz qqq").done
     assert llm.calls == []
 
 
 def test_chat_escapes_html(client, llm):
     llm.reply = "<script>alert(1)</script>"
-    r = client.post("/chat", data={"question": "<b>oil</b>"})
-    assert "<script>alert(1)" not in r.text
-    assert "&lt;b&gt;oil" in r.text
+    ex = ask(client, "<b>oil</b>")
+    assert "&lt;b&gt;oil" in ex.fragment
+    assert "<script>alert(1)" not in ex.done and "&lt;script&gt;" in ex.done
 
 
 def test_chat_error_is_reported(client, retriever):
@@ -50,9 +51,8 @@ def test_chat_error_is_reported(client, retriever):
         raise RuntimeError("index offline")
 
     retriever.search = boom
-    r = client.post("/chat", data={"question": "oil"})
-    assert r.status_code == 200
-    assert "went wrong" in r.text
+    ex = ask(client, "oil")
+    assert "went wrong" in ex.failed
 
 
 def test_uvicorn_target_is_the_app():

@@ -1,0 +1,11 @@
+{# Final answer, rendered server-side. Needs: answer, answer_html. #}
+{% if answer.item %}<div class="about">About: <a href="/item/{{ answer.item.asset_id or answer.item.id }}">{{ answer.item.name }}</a></div>{% endif %}
+<div class="answer{% if answer.refused %} refused{% endif %}">{{ answer_html }}</div>
+{% if answer.notice %}<p class="notice">{{ answer.notice }}</p>{% endif %}
+{% if answer.sources %}
+<ol class="sources">
+  {% for s in answer.sources %}
+  <li value="{{ s.number }}"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}{% if s.page %}, page {{ s.page }}{% endif %}</a></li>
+  {% endfor %}
+</ol>
+{% endif %}

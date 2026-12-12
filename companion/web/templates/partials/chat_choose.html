@@ -1,0 +1,13 @@
+<div class="msg user">{{ question }}</div>
+<div class="msg assistant choose">
+  <p>Which one do you mean?</p>
+  <div class="choices">
+    {% for it in candidates %}
+    <form hx-post="/chat" hx-target="#messages" hx-swap="beforeend">
+      <input type="hidden" name="question" value="{{ question }}">
+      <input type="hidden" name="item_id" value="{{ it.id }}">
+      <button type="submit" class="choice">{{ it.name }}{% if it.model_number %} <small>{{ it.model_number }}</small>{% endif %}</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>

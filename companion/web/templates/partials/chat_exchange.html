@@ -1,0 +1,5 @@
+<div class="msg user">{{ question }}</div>
+<div class="msg assistant" data-stream="{{ stream_url }}">
+  {% if item %}<div class="about">About: <a href="/item/{{ item.asset_id or item.id }}">{{ item.name }}</a></div>{% endif %}
+  <div class="answer streaming"><span class="typing" aria-label="Answering">...</span></div>
+</div>
