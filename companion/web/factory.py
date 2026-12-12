@@ -17,6 +17,7 @@ from companion.ingest.base import Indexer
 from companion.ingest.ledger import IngestLedger
 from companion.ingest.service import IngestService
 from companion.llm.base import LLM
+from companion.llm.factory import build_llm
 from companion.retrieval.base import Retriever
 from companion.web.deps import STATIC_DIR, Services
 from companion.web.routes import (
@@ -60,17 +61,19 @@ def create_app(
     settings.data_dir.mkdir(parents=True, exist_ok=True)
 
     closer: object = None
-    if indexer is None or retriever is None or llm is None:
-        b_indexer, b_retriever, b_llm, closer = _build_backend(settings)
+    if indexer is None or retriever is None:
+        b_indexer, b_retriever, _, closer = _build_backend(settings)
         indexer = indexer or b_indexer
         retriever = retriever or b_retriever
-        llm = llm or b_llm
+    # Chat answers come from the configured provider (LLM_PROVIDER, Claude by default).
+    if llm is None:
+        llm = build_llm(settings.llm)
 
     ledger = IngestLedger(settings.db_path)
     services = Services(
         settings=settings,
         ingest=IngestService(ledger, indexer, settings.uploads_dir),
-        chat=ChatService(retriever, llm),
+        chat=ChatService(retriever, llm, homebox),
         homebox=homebox,
     )
 

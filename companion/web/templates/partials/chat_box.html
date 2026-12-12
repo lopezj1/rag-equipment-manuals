@@ -1,0 +1,31 @@
+{# Chat panel shared by chat.html and item.html. Needs: items, selected_item_id. #}
+<section class="chat" data-chat>
+  <div id="messages" class="messages" aria-live="polite">
+    <p class="hint">{% if item %}Ask anything about the {{ item.name }}, e.g. "What oil does it take?"{% else %}Ask about your equipment, e.g. "What oil does the tractor need?"{% endif %}</p>
+  </div>
+  <form class="ask" id="ask" hx-post="/chat" hx-target="#messages" hx-swap="beforeend"
+        hx-disabled-elt="find button"
+        hx-on::after-request="if (event.detail.successful) this.querySelector('[name=question]').value = ''">
+    {% if items %}
+    <label class="picker">
+      <span class="visually-hidden">Item</span>
+      <select name="item_id" aria-label="Item">
+        <option value="">Any item (detect from question)</option>
+        {% for it in items %}
+        <option value="{{ it.id }}" {% if it.id == selected_item_id %}selected{% endif %}>{{ it.name }}{% if it.asset_id %} ({{ it.asset_id }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% elif selected_item_id %}
+    <input type="hidden" name="item_id" value="{{ selected_item_id }}">
+    {% endif %}
+    <div class="ask-row">
+      <input name="question" type="text" required maxlength="2000" autocomplete="off"
+             enterkeyhint="send" placeholder="Ask a question..." aria-label="Question"
+             value="{{ question_prefill or '' }}">
+      <button type="submit">Ask<span class="htmx-indicator"> ...</span></button>
+    </div>
+  </form>
+  <button type="button" class="link-button" hx-post="/chat/reset" hx-target="#messages"
+          hx-swap="innerHTML">New conversation</button>
+</section>

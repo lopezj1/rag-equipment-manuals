@@ -1,0 +1,11 @@
+<div class="msg user">{{ question }}</div>
+<div class="msg assistant choose">
+  <p>Which one do you mean?</p>
+  <div class="choices">
+    {# hx-vals, not hidden inputs: the page's first input[name=question] must stay the chat box. #}
+    {% for it in candidates %}
+    <button type="button" class="choice" hx-post="/chat" hx-target="#messages" hx-swap="beforeend"
+            hx-vals='{{ {"question": question, "item_id": it.id} | tojson }}'>{{ it.name }}{% if it.model_number %} <small>{{ it.model_number }}</small>{% endif %}</button>
+    {% endfor %}
+  </div>
+</div>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} - Homebox companion{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='chat.css') }}">
+<script src="{{ url_for('static', path='chat.js') }}" defer></script>
+{% endblock %}
+{% block main_class %}item-layout{% endblock %}
+{% block content %}
+<section class="item-card">
+  <h1>{{ item.name }}</h1>
+  <dl class="facts">
+    {% if item.manufacturer %}<dt>Make</dt><dd>{{ item.manufacturer }}</dd>{% endif %}
+    {% if item.model_number %}<dt>Model</dt><dd>{{ item.model_number }}</dd>{% endif %}
+    {% if item.serial_number %}<dt>Serial</dt><dd>{{ item.serial_number }}</dd>{% endif %}
+    {% if purchase_date %}<dt>Purchased</dt><dd>{{ purchase_date }}</dd>{% endif %}
+    {% if item.location %}<dt>Location</dt><dd>{{ item.location }}</dd>{% endif %}
+    {% if item.asset_id %}<dt>Asset</dt><dd>{{ item.asset_id }}</dd>{% endif %}
+  </dl>
+  {% if manuals %}
+  <div class="manual-links">
+    {% for m in manuals %}
+    <a class="button" href="{{ m.url }}" target="_blank" rel="noopener">Open manual{% if manuals | length > 1 %}: {{ m.title }}{% endif %}</a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="hint">No manual attached in Homebox yet.</p>
+  <div class="manual-links">
+    <a class="button" href="/finder/{{ item.asset_id or item.id }}">Find manual online</a>
+  </div>
+  {% endif %}
+  {% include "partials/next_maintenance.html" ignore missing %}
+  {% include "partials/item_actions.html" ignore missing %}
+</section>
+{% include "partials/chat_box.html" %}
+{% endblock %}

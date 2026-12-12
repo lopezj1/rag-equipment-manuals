@@ -9,6 +9,7 @@ from companion.ingest import Indexer
 from companion.retrieval import Retriever
 from companion.retrieval.legacy_raganything import LegacyOpenAILLM, LegacyRagAnything
 from companion.web import create_app
+from tests.chat_support import ask
 
 
 async def test_empty_index_needs_no_rag(tmp_path):
@@ -24,5 +25,4 @@ async def test_empty_index_needs_no_rag(tmp_path):
 def test_default_app_starts_without_api_keys(settings):
     with TestClient(create_app(settings)) as c:
         assert c.get("/health").status_code == 200
-        r = c.post("/chat", data={"question": "oil?"})
-        assert "could not find" in r.text
+        assert "could not find" in ask(c, "oil?").done

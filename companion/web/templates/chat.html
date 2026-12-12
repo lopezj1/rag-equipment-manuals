@@ -1,27 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Chat - Homebox companion{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', path='chat.css') }}">
+<script src="{{ url_for('static', path='chat.js') }}" defer></script>
+{% endblock %}
 {% block main_class %}chat-layout{% endblock %}
 {% block content %}
-<section class="chat">
-  <div id="messages" class="messages" aria-live="polite">
-    <p class="hint">Ask about your equipment, e.g. "What oil does the tractor need?"</p>
-  </div>
-  <form class="ask" hx-post="/chat" hx-target="#messages" hx-swap="beforeend"
-        hx-disabled-elt="find button"
-        hx-on::after-request="if (event.detail.successful) this.reset()">
-    <input name="question" type="text" required maxlength="2000" autocomplete="off"
-           placeholder="Ask a question..." aria-label="Question">
-    <button type="submit">Ask<span class="htmx-indicator"> ...</span></button>
-  </form>
-</section>
+{% include "partials/chat_box.html" %}
 <aside class="manuals">
   <h2>Manuals</h2>
+  {% if items %}
+  {# With Homebox, uploads are attached to an item (manual finder, #9). #}
+  <p><a class="button" href="/documents/upload">Upload a manual</a></p>
+  {% else %}
   <form hx-post="/documents" hx-target="#documents" hx-encoding="multipart/form-data"
         hx-disabled-elt="find button"
         hx-on::after-request="if (event.detail.successful) this.reset()">
     <input type="file" name="file" accept="application/pdf,.pdf" required aria-label="PDF manual">
     <button type="submit">Upload</button>
   </form>
+  {% endif %}
   <div id="documents" hx-get="/documents" hx-trigger="every 10s">
     {% include "partials/documents.html" %}
   </div>
