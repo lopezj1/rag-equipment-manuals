@@ -43,3 +43,17 @@ button[disabled] { opacity: .6; }
 .hint { color: var(--muted); }
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
+/* Manual finder (#9) */
+.finder h1 { font-size: 1.3rem; margin: .25rem 0 .5rem; }
+.candidates { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .75rem; }
+.candidate { background: var(--card); border: 1px solid var(--line); border-radius: .6rem;
+             padding: .6rem .8rem; display: flex; flex-wrap: wrap; gap: .75rem;
+             justify-content: space-between; }
+.candidate .meta { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.candidate .domain { display: block; color: var(--muted); font-size: .9rem; }
+.candidate .snippet { margin: .3rem 0 0; font-size: .92rem; }
+.thumb { margin: 0 0 .5rem; }
+.thumb img { max-width: 240px; height: auto; border: 1px solid var(--line); background: #fff; }
+.thumb figcaption { color: var(--muted); font-size: .9rem; }
+.upload { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+.upload select { padding: .6rem; font-size: 1rem; max-width: 100%; }

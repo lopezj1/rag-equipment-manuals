@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import pytest
+from fastapi.testclient import TestClient
+
 from companion.ingest import DocumentStatus, IngestLedger, IngestService, sha256_hex
+from companion.web import create_app
 from tests.conftest import PDF
 from tests.fakes import FakeIndexer
+
+
+@pytest.fixture
+def client(settings, indexer, retriever, llm):
+    """Without Homebox: the local-upload fallback of ``POST /documents`` (#9)."""
+    with TestClient(create_app(settings, indexer=indexer, retriever=retriever, llm=llm)) as c:
+        yield c
 
 
 def upload(client, data: bytes = PDF, name: str = "tractor.pdf"):

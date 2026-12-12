@@ -1,0 +1,15 @@
+{% if error %}
+<p class="notice error">{{ error }}</p>
+{% else %}
+<figure class="thumb">
+  <img src="/finder/thumb/{{ preview.key }}.png" alt="First page" loading="lazy" width="240">
+  <figcaption>{{ preview.page_count }} page{{ "s" if preview.page_count != 1 }},
+    {{ "%.1f" | format(preview.size / 1048576) }} MB</figcaption>
+</figure>
+<div class="attach-result">
+  <button type="button" hx-post="/finder/{{ asset_id | urlencode }}/attach"
+          hx-vals='{{ {"url": preview.url, "title": title} | tojson }}'
+          hx-target="closest .attach-result" hx-disabled-elt="this">
+    Attach to item<span class="htmx-indicator"> ...</span></button>
+</div>
+{% endif %}

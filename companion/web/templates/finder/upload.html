@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Upload a manual - Homebox companion{% endblock %}
+{% block content %}
+<section class="finder">
+  <h1>Upload a manual</h1>
+  {% if homebox %}
+  <p class="hint">The PDF is attached to the item in Homebox as a manual and indexed on the next sync.</p>
+  {% else %}
+  <p class="hint">Homebox is not configured: the PDF is stored and indexed by the companion only.</p>
+  {% endif %}
+  <form class="upload" hx-post="/documents" hx-target="#upload-result" hx-encoding="multipart/form-data"
+        hx-disabled-elt="find button"
+        hx-on::after-request="if (event.detail.successful) this.reset()">
+    {% if homebox %}
+    <label>Item
+      <select name="item_id" required>
+        <option value="">Choose an item...</option>
+        {% for i in items %}
+        <option value="{{ i.id }}" {% if i.id == selected or (i.asset_id and i.asset_id == selected) %}selected{% endif %}>
+          {{ i.name }}{% if i.manufacturer or i.model_number %} ({{ i.manufacturer or "" }} {{ i.model_number or "" }}){% endif %}{% if i.asset_id %} - {{ i.asset_id }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <input type="file" name="file" accept="application/pdf,.pdf" required aria-label="PDF manual">
+    <button type="submit">Upload<span class="htmx-indicator"> ...</span></button>
+  </form>
+  <div id="upload-result"></div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Find a manual - Homebox companion{% endblock %}
+{% block content %}
+<section class="finder">
+  {% if item is none %}
+  <h1>Find a manual</h1>
+  <p class="notice error">Homebox is not configured, so there is no item to attach a manual to.
+    Set <code>HOMEBOX_URL</code> and the companion's Homebox login.</p>
+  {% else %}
+  <h1>Find a manual for {{ item.name }}</h1>
+  <p class="hint">
+    {% if item.manufacturer %}{{ item.manufacturer }}{% endif %}
+    {% if item.model_number %} &middot; model {{ item.model_number }}{% endif %}
+    {% if item.asset_id %} &middot; asset {{ item.asset_id }}{% endif %}
+  </p>
+  {% if manuals %}
+  <p class="notice">Already attached: {% for m in manuals %}{{ m.title }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if not item.manufacturer and not item.model_number %}
+  <p class="hint">This item has no manufacturer or model number in Homebox; the search uses its name.
+    Adding them in Homebox gives much better results.</p>
+  {% endif %}
+  <form class="ask" hx-post="/finder/{{ asset_id | urlencode }}/search" hx-target="#candidates"
+        hx-disabled-elt="find button">
+    <input name="query" type="text" maxlength="300" autocomplete="off" aria-label="Search query"
+           placeholder="{{ queries[0] if queries else '' }}">
+    <button type="submit">Search the web<span class="htmx-indicator"> ...</span></button>
+  </form>
+  <p class="hint">Leave the box empty to search by make and model. Links are only downloaded when you
+    preview them, and only where the site's robots.txt allows it.</p>
+  <div id="candidates"></div>
+  <p><a href="/documents/upload?item_id={{ item.id | urlencode }}">Have the PDF already? Upload it.</a></p>
+  {% endif %}
+</section>
+{% endblock %}
