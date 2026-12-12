@@ -104,4 +104,4 @@ Limitations of subscribed (ICS) calendars in Google Calendar:
   links in the event description or the companion UI.
 
 Pushing events through the Google Calendar API (OAuth) for immediate updates is not built; see
-the follow-up issue linked from #7.
+#11.
