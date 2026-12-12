@@ -69,6 +69,12 @@ class LLMSettings(BaseSettings):
     api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("LLM_API_KEY", "ANTHROPIC_API_KEY")
     )
+    #: Anthropic only (#5): effort for chat answers (``low`` | ``medium`` | ``high`` | ...).
+    chat_effort: str = "low"
+    #: Anthropic only (#5): effort for ``LLM.structured`` (extraction, #6).
+    structured_effort: str = "high"
+    #: Anthropic only (#5): server-side refusal fallbacks (``fallbacks: "default"``).
+    fallbacks: bool = True
 
 
 class EmbeddingSettings(BaseSettings):
