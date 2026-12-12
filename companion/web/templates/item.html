@@ -24,6 +24,9 @@
   </div>
   {% else %}
   <p class="hint">No manual attached in Homebox yet.</p>
+  <div class="manual-links">
+    <a class="button" href="/finder/{{ item.asset_id or item.id }}">Find manual online</a>
+  </div>
   {% endif %}
   {% include "partials/next_maintenance.html" ignore missing %}
   {% include "partials/item_actions.html" ignore missing %}

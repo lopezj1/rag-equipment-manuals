@@ -207,3 +207,20 @@ def test_item_page_uses_labels_context(client, monkeypatch, tmp_path):
         items_route.templates.env.cache.clear()
     assert seen["args"] == ("item-tractor", True, True)
     assert "NEXT=2027-01-05 ITEM=John Deere 1025R Tractor" in r.text
+
+
+def test_chat_page_links_item_uploads(client):
+    r = client.get("/")
+    assert 'href="/documents/upload"' in r.text and 'hx-post="/documents"' not in r.text
+
+
+def test_upload_form_without_homebox(settings, indexer, retriever, llm):
+    app = create_app(settings, indexer=indexer, retriever=retriever, llm=llm)
+    with TestClient(app) as c:
+        assert 'hx-post="/documents"' in c.get("/").text
+
+
+def test_item_without_manual_links_finder(client):
+    r = client.get("/item/000-002")
+    assert 'href="/finder/000-002"' in r.text and "Find manual online" in r.text
+    assert "Find manual online" not in client.get("/item/000-001").text
