@@ -11,6 +11,7 @@ fields to its own model only:
 | ``EmbeddingSettings`` | ``EMBEDDING_`` | ``EMBEDDING_MODEL=BAAI/bge-small...``|
 | ``CalendarSettings``  | ``CALENDAR_``  | ``CALENDAR_TIMEZONE=America/Chicago``|
 | ``SearchSettings``    | ``SEARCH_``    | ``SEARCH_MAX_RESULTS=5``             |
+| ``LabelSettings``     | ``LABELS_``    | ``LABELS_BASE_URL=http://nas:8020``  |
 | ``LegacyRagSettings`` | ``LEGACY_``    | ``LEGACY_PARSER=docling``            |
 
 There is no nested delimiter: every model reads its own flat variables. Values come from the
@@ -101,6 +102,21 @@ class SearchSettings(BaseSettings):
     max_results: int = 5
 
 
+class LabelSettings(BaseSettings):
+    """QR labels and item-page links (#8). See ``docs/remote-access.md``."""
+
+    model_config = _config("LABELS_")
+
+    #: Companion URL as a phone reaches it (LAN or VPN address), printed in every QR code as
+    #: ``<base_url>/item/<asset id>``. Empty: the URL of the request that builds the sheet.
+    base_url: str = ""
+    #: Homebox URL as a browser reaches it, for "open in Homebox" links (``HOMEBOX_URL`` is the
+    #: container-internal address). Empty hides those links.
+    homebox_public_url: str = ""
+    #: Label stock preselected on ``/labels``; one of ``companion.labels.stock.STOCKS``.
+    default_stock: str = "avery-5160"
+
+
 class LegacyRagSettings(BaseSettings):
     """Temporary: config of the RAGAnything/LightRAG pipeline until #4 replaces it."""
 
@@ -142,6 +158,7 @@ class Settings(BaseSettings):
     embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     calendar: CalendarSettings = Field(default_factory=CalendarSettings)
     search: SearchSettings = Field(default_factory=SearchSettings)
+    labels: LabelSettings = Field(default_factory=LabelSettings)
     legacy: LegacyRagSettings = Field(default_factory=LegacyRagSettings)
 
     @property

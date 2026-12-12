@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Labels - Homebox companion{% endblock %}
+{% block content %}
+<h1>QR labels</h1>
+<p class="hint">Each code opens <code>{{ example_url }}</code> (with the item's asset id).
+{% if not base_url_configured %}
+<br><strong>LABELS_BASE_URL is not set</strong>, so this is the address you opened this page with.
+Set it to the address your phone uses (see docs/remote-access.md) before printing.
+{% endif %}</p>
+<form class="label-picker" method="get" action="/labels.pdf" target="_blank">
+  <fieldset>
+    <legend>Stock</legend>
+    <label>Label stock
+      <select name="stock">
+        {% for s in stocks %}
+        <option value="{{ s.key }}"{% if s.key == default_stock %} selected{% endif %}>{{ s.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Skip the first
+      <input type="number" name="start" value="0" min="0" max="29" inputmode="numeric">
+      labels (to reuse a partly used sheet)</label>
+  </fieldset>
+  <fieldset>
+    <legend>Whole location</legend>
+    <label>Every item in
+      <select name="location">
+        <option value="">(only the items ticked below)</option>
+        {% for loc in by_location %}
+        <option value="{{ loc }}">{{ loc }} ({{ by_location[loc] | length }})</option>
+        {% endfor %}
+      </select>
+    </label>
+  </fieldset>
+  {% for loc, items in by_location.items() %}
+  <fieldset>
+    <legend>{{ loc }}</legend>
+    {% for item in items %}
+    <label><input type="checkbox" name="asset_id" value="{{ item.asset_id }}"
+      {%- if item.asset_id in selected %} checked{% endif %}>
+      {{ item.name }} <code>{{ item.asset_id }}</code></label>
+    {% endfor %}
+  </fieldset>
+  {% else %}
+  <p class="hint">No items with an asset id in Homebox yet.</p>
+  {% endfor %}
+  {% if without_asset_id %}
+  <p class="hint">Without an asset id (set one in Homebox to label them):
+    {% for item in without_asset_id %}{{ item.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  <button type="submit">Make PDF</button>
+</form>
+{% endblock %}
