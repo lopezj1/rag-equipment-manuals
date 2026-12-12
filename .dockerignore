@@ -1,0 +1,17 @@
+# Build context for docker/Dockerfile: only pyproject.toml, uv.lock, .python-version,
+# README.md and companion/ are used. Keep local state and secrets out.
+.venv
+.git
+.claude
+.github
+.env
+.env.*
+data
+inputs
+output*
+rag_storage*
+tests
+docs
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
