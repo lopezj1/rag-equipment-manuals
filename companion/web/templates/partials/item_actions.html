@@ -9,7 +9,8 @@ Context (build with companion.labels.context.item_page_context):
   label_url         str | None    /labels?asset_id=<asset id>
   quick_questions   list of objects with .label and .question
 
-Every variable but item is optional; a missing one hides its button.
+Every variable but item is optional; a missing one hides its button. Without manual_url the
+partial links to the manual finder at /finder/<asset id> (route owned by #9).
 
 Quick-question buttons fill the page's chat input (the first [name=question] field, as in
 chat.html) and focus it; with no chat input on the page they open the chat at /?q=<question>.
@@ -20,6 +21,9 @@ chat.html) and focus it; with no chat input on the page they open the chat at /?
     <a class="button" href="{{ manual_url }}" target="_blank" rel="noopener">Open manual</a>
     {% else %}
     <span class="hint">No manual attached yet.</span>
+    {% if item.asset_id %}
+    <a class="button secondary" href="/finder/{{ item.asset_id | urlencode }}">Find manual online</a>
+    {% endif %}
     {% endif %}
     {% if homebox_item_url %}
     <a class="button secondary" href="{{ homebox_item_url }}" rel="noopener">Open in Homebox</a>

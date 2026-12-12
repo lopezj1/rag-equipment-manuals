@@ -281,11 +281,15 @@ def test_item_actions_partial():
     assert html.count('class="secondary quick-q"') == 3
     assert "Mower &#34;X&#34;" in html  # attribute-safe
     assert "[name=question]" in html
+    assert "Find manual online" not in html  # a manual exists
 
 
 def test_item_actions_partial_minimal():
     html = _render("item_actions", item=Item(id="i1", name="Saw"))
     assert "No manual attached yet" in html
+    assert "Find manual online" not in html  # no asset id, no finder link
+    html = _render("item_actions", item=Item(id="i1", name="Saw", asset_id="000-004"))
+    assert 'href="/finder/000-004">Find manual online' in html
     assert "Open in Homebox" not in html and "Print label" not in html and "quick-q" not in html
 
 
