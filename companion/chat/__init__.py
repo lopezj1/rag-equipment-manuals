@@ -1,5 +1,6 @@
-"""Chat over the indexed manuals. Item context, citations and streaming come with #5."""
+"""Chat over the indexed manuals with item context, citations and streaming (#5)."""
 
-from companion.chat.service import Answer, ChatService
+from companion.chat.items import ItemResolver, Resolution
+from companion.chat.service import Answer, ChatService, Delta, Final, SourceRef
 
-__all__ = ["Answer", "ChatService"]
+__all__ = ["Answer", "ChatService", "Delta", "Final", "ItemResolver", "Resolution", "SourceRef"]
