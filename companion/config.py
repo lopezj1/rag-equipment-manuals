@@ -24,8 +24,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AliasChoices, Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = ".env"
@@ -80,16 +81,45 @@ class EmbeddingSettings(BaseSettings):
     dim: int = 384
 
 
+def _host_timezone() -> str:
+    """The host's IANA zone from ``/etc/timezone`` (``Etc/UTC`` on the home server), else UTC."""
+    try:
+        name = Path("/etc/timezone").read_text(encoding="utf-8").strip()
+        ZoneInfo(name)
+    except (OSError, ValueError, ZoneInfoNotFoundError):
+        return "UTC"
+    return name or "UTC"
+
+
 class CalendarSettings(BaseSettings):
-    """ICS feed and signed defer links (#7)."""
+    """ICS feed and signed defer links (#7). See ``docs/calendar.md``."""
 
     model_config = _config("CALENDAR_")
 
-    timezone: str = "UTC"
+    #: IANA zone for "today" (deferral notes) and the feed's ``X-WR-TIMEZONE``. Defaults to
+    #: the host's ``/etc/timezone`` (``Etc/UTC`` on the home server), else ``UTC``.
+    timezone: str = Field(default_factory=_host_timezone)
     #: Secret token in the feed URL; empty disables the feed.
     feed_token: SecretStr = SecretStr("")
-    #: HMAC key for defer links.
+    #: HMAC key for defer links; empty disables the signed links (the LAN button still works).
     defer_secret: SecretStr = SecretStr("")
+    #: Public origin the calendar links use, e.g. ``https://hb-cal.example.com`` (the tunnel
+    #: hostname). Empty: the origin of the feed request.
+    public_base_url: str = ""
+    #: Origin for the "open item" link (``/item/{asset_id}``), which is LAN only. Empty:
+    #: ``public_base_url``. Set it to the LAN/VPN address, e.g. ``http://172.16.60.150:8020``.
+    item_base_url: str = ""
+    #: Lifetime of a defer link. Links are re-signed on every feed fetch.
+    defer_link_ttl_days: int = Field(default=30, ge=1, le=365)
+
+    @field_validator("timezone")
+    @classmethod
+    def _valid_zone(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except (ValueError, ZoneInfoNotFoundError) as e:
+            raise ValueError(f"unknown time zone {v!r}") from e
+        return v
 
 
 class SearchSettings(BaseSettings):
