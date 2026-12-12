@@ -1,6 +1,7 @@
 """Retrieval: the ``Retriever`` protocol and its ``Chunk`` result.
 
-``legacy_raganything`` is a temporary implementation until #4 adds per-item indexing.
+``sqlite_vec`` holds the implementation (#4): chunks and vectors in the companion's SQLite
+database, filtered by ``item_id``.
 """
 
 from companion.retrieval.base import Chunk, Retriever

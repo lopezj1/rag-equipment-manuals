@@ -7,14 +7,14 @@ requires-python = ">=3.12"
 dependencies = [
     "docling>=2.64.1",
     "fastapi>=0.115",
+    "fastembed>=0.7",
     "httpx>=0.27",
     "jinja2>=3.1",
+    "openai>=1.50",
     "pydantic>=2.7",
     "pydantic-settings>=2.4",
     "python-multipart>=0.0.9",
-    # Legacy RAGAnything/LightRAG pipeline (companion.retrieval.legacy_raganything),
-    # temporary until #4 replaces it with per-item indexing.
-    "raganything>=1.2.8",
+    "sqlite-vec>=0.1.6",
     "uvicorn>=0.30",
 ]
 
@@ -22,6 +22,8 @@ dependencies = [
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.24",
+    "pyyaml>=6",
+    "reportlab>=4",
     "respx>=0.21",
     "ruff>=0.6",
 ]
@@ -64,3 +66,6 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+# Real docling parsing and the real embedding model download models: `uv run pytest -m slow`.
+markers = ["slow: downloads/runs real parser or embedding models (excluded by default)"]
+addopts = "-m 'not slow'"

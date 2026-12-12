@@ -1,0 +1,39 @@
+# Evaluation set for the synthetic fixture manuals (eval/fixture.py). Same format as
+# eval/questions.yaml; used by tests/test_eval.py and `python -m eval.benchmark --fixture`.
+items:
+  tractor:
+    item_id: item-tractor
+    asset_id: "000-001"
+    manufacturer: Example Tractors
+    model: X100
+    manuals: [tractor-x100.pdf]
+  mower:
+    item_id: item-mower
+    asset_id: "000-002"
+    manufacturer: Example Mowers
+    model: M20
+    manuals: [mower-m20.pdf]
+
+questions:
+  - question: What is the engine oil capacity with filter?
+    item: tractor
+    expected_answer: 3.2 quarts
+    expected_page: 2
+  - question: How often should the engine oil be changed?
+    item: tractor
+    expected_answer: every 100 hours
+    expected_page: 2
+    keywords: ["100 hours"]
+  - question: What torque for the rear wheel lug nut?
+    item: tractor
+    expected_answer: 110 ft-lb
+    expected_page: 3
+  - question: How often should the mower blade be sharpened?
+    item: mower
+    expected_answer: every 25 hours
+    expected_page: 1
+    keywords: ["25 hours"]
+  - question: What is the engine oil capacity?
+    item: mower
+    expected_answer: 0.6 quarts
+    expected_page: 2

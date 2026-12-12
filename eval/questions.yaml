@@ -1,0 +1,32 @@
+# Evaluation set for the real manuals (ADR 0002 benchmark and regression checks).
+#
+# Put the PDFs in one directory (e.g. data/eval-manuals/, ignored by git) and run
+#   uv run python -m eval.benchmark --manuals data/eval-manuals --questions eval/questions.yaml
+#
+# items: one entry per piece of equipment, keyed by a short name the questions refer to.
+#   item_id         stable id used as the retrieval filter (the Homebox item id once synced)
+#   asset_id, manufacturer, model   optional, copied onto every chunk like the real indexer does
+#   manuals         PDF file names in the --manuals directory
+# questions:
+#   question        what a user would ask about that item
+#   item            key into items
+#   expected_answer the correct answer, short (a value with its unit, an interval, a part no.)
+#   expected_page   1-based PDF page (as the viewer counts, not the printed page number) where
+#                   the answer is; a list when it appears on several pages
+#   manual          optional: the file the page refers to, when the item has several manuals
+#   keywords        optional: strings an answer must contain to count as correct; default is
+#                   the expected_answer itself (case-insensitive, whitespace-normalised)
+#
+# The entries below are placeholders until the 3-5 real manuals are supplied (see #4).
+items:
+  example:
+    item_id: example-item
+    manufacturer: Example
+    model: "0000"
+    manuals: [example-owners-manual.pdf]
+
+questions:
+  - question: What is the engine oil capacity?
+    item: example
+    expected_answer: 1.0 quarts
+    expected_page: 1

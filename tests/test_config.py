@@ -21,7 +21,8 @@ def test_defaults():
     s = Settings()
     assert s.llm.provider is LLMProvider.anthropic
     assert s.llm.model == "claude-opus-5-5"
-    assert s.retrieval_backend == "legacy_raganything"
+    assert s.retrieval_backend == "sqlite_vec"
+    assert s.embedding.parser == "docling"
 
 
 def test_reads_dotenv(tmp_path):
