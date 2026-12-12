@@ -44,8 +44,9 @@ docker run --rm -p 8020:8000 -v companion_dev:/data -e OPENAI_API_KEY companion
 | Companion | 8020 | 8000 |
 
 8000, 8001, 8010 and 8080 are taken on this host. LAN only; remote access is via wg-easy.
-The calendar feature (#7) may later expose only `/calendar.ics` and `/defer/*` through a
-Cloudflare Tunnel in an opt-in compose profile.
+The only exception is the opt-in `tunnel` profile below, which publishes just the calendar feed
+and its signed defer links (`/calendar.ics`, `/calendar/defer`) so Google Calendar can fetch
+them; see `docs/calendar.md`.
 
 ## Updating
 
@@ -100,12 +101,32 @@ services:
         max-file: "5"
     restart: unless-stopped
 
+  # Opt-in: docker compose --profile tunnel up -d. Path rules are set in the Cloudflare
+  # dashboard: ^/calendar(\.ics|/defer)$ -> http://companion:8000, everything else 404.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: homebox-cloudflared
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - companion
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    restart: unless-stopped
+
 volumes:
   homebox_data:
   companion_data:
 ```
 
-The local file carries more comments (update steps, first-run notes).
+The local file carries more comments (update steps, first-run notes). `.env.example` there
+has `TUNNEL_TOKEN` and the `CALENDAR_*` variables. Without `--profile tunnel` the
+`cloudflared` service is not started.
 
 ## First run (summary)
 

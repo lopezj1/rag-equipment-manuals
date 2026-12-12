@@ -1,0 +1,44 @@
+<!doctype html>
+{# Self-contained on purpose: it is served through the tunnel, where /static is not exposed. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Defer maintenance</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; }
+    .card { border: 1px solid #8884; border-radius: .75rem; padding: 1rem 1.25rem; }
+    .error { color: #c0392b; }
+    button { font: inherit; padding: .6rem 1.2rem; border-radius: .5rem; border: 0;
+             background: #2563eb; color: #fff; cursor: pointer; }
+    dt { font-weight: 600; } dd { margin: 0 0 .5rem; }
+  </style>
+</head>
+<body>
+  <h1>Defer maintenance</h1>
+  <div class="card">
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% elif done %}
+    <p>Deferred <strong>{{ entry.name }}</strong> by {{ offset_label }}.
+      It is now due <strong>{{ entry.scheduled_date.strftime("%a %-d %b %Y") }}</strong>.</p>
+    <p>Google Calendar shows the new date after its next refresh of the feed, which can take
+      12 hours or more.</p>
+  {% else %}
+    <dl>
+      <dt>Task</dt><dd>{{ entry.name }}</dd>
+      <dt>Item</dt><dd>{{ item.name }}{% if item.location %} ({{ item.location }}){% endif %}</dd>
+      <dt>Due</dt><dd>{{ entry.scheduled_date.strftime("%a %-d %b %Y") }}</dd>
+      <dt>Move to</dt><dd>{{ new_date.strftime("%a %-d %b %Y") }} (+{{ offset_label }})</dd>
+    </dl>
+    <form method="post" action="/calendar/defer">
+      <input type="hidden" name="t" value="{{ token }}">
+      <button type="submit">Defer by {{ offset_label }}</button>
+    </form>
+  {% endif %}
+  </div>
+</body>
+</html>
