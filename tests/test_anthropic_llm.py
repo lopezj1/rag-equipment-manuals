@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 import pytest
 from pydantic import BaseModel
 
@@ -151,3 +153,38 @@ async def test_structured_refusal():
     client.messages.parsed.append(_Parsed(None, stop_reason="refusal"))
     with pytest.raises(LLMRefusalError):
         await make(client).structured(Q, Interval)
+
+
+class Task(BaseModel):
+    name: str
+    unit: Literal["hours", "days", "months"]
+    every: int
+    page: int | None = None
+
+
+class Extraction(BaseModel):
+    tasks: list[Task]
+
+
+async def test_structured_nested_list_schema_passes_max_tokens():
+    result = Extraction(tasks=[Task(name="Change oil", unit="hours", every=50, page=42)])
+    client = FakeAnthropic()
+    client.messages.parsed.append(_Parsed(result))
+    out = await make(client).structured(Q, Extraction, system="extract", max_tokens=8192)
+    assert out.tasks[0].unit == "hours" and out.tasks[0].page == 42
+    call = client.calls[0]
+    assert call["output_format"] is Extraction
+    assert call["max_tokens"] == 8192
+    assert call["system"][0]["text"] == "extract"
+    # The SDK turns the nested schema into a strict JSON schema without complaint.
+    from anthropic.lib._parse._transform import to_json_output_format
+
+    schema = to_json_output_format(Extraction)["schema"]
+    assert schema["$defs"]["Task"]["properties"]["unit"]["enum"] == ["hours", "days", "months"]
+
+
+async def test_structured_truncated_output_is_an_error():
+    client = FakeAnthropic()
+    client.messages.parsed.append(_Parsed(None, stop_reason="max_tokens"))
+    with pytest.raises(ValueError, match="max_tokens=8192"):
+        await make(client).structured(Q, Extraction, max_tokens=8192)

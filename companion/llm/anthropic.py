@@ -154,6 +154,9 @@ class AnthropicLLM:
         response = await self.client.beta.messages.parse(output_format=schema, **kw)
         if refused := _refusal(response):
             raise LLMRefusalError(refused.category, refused.explanation)
+        if response.stop_reason == "max_tokens":
+            # A truncated JSON body is never a valid result; the caller should raise max_tokens.
+            raise ValueError(f"structured output truncated at max_tokens={max_tokens}")
         parsed = response.parsed_output
         if parsed is None:
             raise ValueError(f"no structured output (stop_reason={response.stop_reason})")
