@@ -39,7 +39,7 @@ class IngestService:
         self.ledger = ledger
         self.indexer = indexer
         self.uploads_dir = uploads_dir
-        # One document at a time: parsing is CPU-bound and the legacy index is single-writer.
+        # One document at a time: parsing and embedding are CPU-bound (2 cores on the host).
         self._index_lock = asyncio.Lock()
 
     def path_for(self, content_hash: str) -> Path:

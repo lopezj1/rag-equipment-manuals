@@ -27,7 +27,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # --- 2. Runtime -------------------------------------------------------------------------------
 FROM python:3.12-slim-bookworm AS runtime
-# libgl1 + libglib2.0-0: OpenCV (pulled in by the docling/mineru parsers) needs them at import.
+# libgl1 + libglib2.0-0: OpenCV (pulled in by docling's table model) needs them at import.
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*

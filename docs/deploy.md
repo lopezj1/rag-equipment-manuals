@@ -20,11 +20,11 @@ The repo only builds the image. The running stack lives on the home server in
 - the runtime runs as UID:GID 1000:1000, serves `uvicorn companion.web:app` on port 8000,
   and has a Docker `HEALTHCHECK` on `/health`;
 - everything the app writes goes to `/data` (`COMPANION_DATA_DIR`), including the parser's
-  model cache (`HF_HOME=/data/cache/huggingface`, about 0.5 GB after the first upload).
+  model cache (`HF_HOME=/data/cache/huggingface`, about 0.5 GB after the first upload), the
+  embedding model (`/data/cache/fastembed`, ~67 MB) and the source PDFs (`/data/manuals`).
 
-Size: about 2.1 GB, mostly torch (CPU, ~0.6 GB), OpenCV, polars, scipy, onnxruntime and
-transformers, all pulled in by docling/mineru via RAGAnything. Per-item indexing (#4) may
-shrink this when the legacy pipeline goes.
+Size: about 1.85 GB (estimate; 2.1 GB before #4 removed RAGAnything/LightRAG/mineru), mostly
+torch (CPU, ~0.6 GB), OpenCV, scipy, onnxruntime and transformers, pulled in by docling.
 
 `.github/workflows/image.yml` builds it on pull requests that touch the image, smoke-tests
 `/health`, and on `main` pushes `ghcr.io/lopezj1/rag-equipment-manuals:<sha>` and `:latest`.
@@ -33,7 +33,7 @@ Build locally:
 
 ```bash
 docker build -f docker/Dockerfile --build-arg GIT_SHA=$(git rev-parse --short HEAD) -t companion .
-docker run --rm -p 8020:8000 -v companion_dev:/data -e OPENAI_API_KEY companion
+docker run --rm -p 8020:8000 -v companion_dev:/data -e ANTHROPIC_API_KEY companion
 ```
 
 ## Ports and access
@@ -110,7 +110,7 @@ The local file carries more comments (update steps, first-run notes).
 ## First run (summary)
 
 1. `cp .env.example .env`; fill in `HOMEBOX_API_KEY_PEPPER` (`openssl rand -hex 32`),
-   `OPENAI_API_KEY` (legacy pipeline) and `ANTHROPIC_API_KEY`; keep
+   and `ANTHROPIC_API_KEY` (or the `LLM_*` settings for an OpenAI-compatible model); keep
    `HOMEBOX_ALLOW_REGISTRATION=true` for now.
 2. `docker compose up -d`; both containers report `(healthy)`.
 3. In Homebox (`:3100`) register your account, then the companion's account through a group

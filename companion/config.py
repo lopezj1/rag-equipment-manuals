@@ -11,7 +11,6 @@ fields to its own model only:
 | ``EmbeddingSettings`` | ``EMBEDDING_`` | ``EMBEDDING_MODEL=BAAI/bge-small...``|
 | ``CalendarSettings``  | ``CALENDAR_``  | ``CALENDAR_TIMEZONE=America/Chicago``|
 | ``SearchSettings``    | ``SEARCH_``    | ``SEARCH_MAX_RESULTS=5``             |
-| ``LegacyRagSettings`` | ``LEGACY_``    | ``LEGACY_PARSER=docling``            |
 
 There is no nested delimiter: every model reads its own flat variables. Values come from the
 process environment first, then from ``.env`` in the working directory.
@@ -54,9 +53,9 @@ class LLMProvider(StrEnum):
 
 
 class LLMSettings(BaseSettings):
-    """The chat / extraction model behind the ``LLM`` protocol (implementations from #5).
+    """The chat / extraction model behind the ``LLM`` protocol.
 
-    Until then the legacy pipeline uses its own OpenAI config (``LegacyRagSettings``).
+    ``companion.llm.factory.build_llm`` picks the implementation from ``provider``.
     """
 
     model_config = _config("LLM_")
@@ -72,12 +71,29 @@ class LLMSettings(BaseSettings):
 
 
 class EmbeddingSettings(BaseSettings):
-    """Local CPU embeddings for per-item indexing (#4)."""
+    """Per-item manual indexing (#4): PDF parsing, chunking and local CPU embeddings.
+
+    Embeddings run locally with ``fastembed`` (ONNX), so indexing needs no API key. Changing
+    ``model``/``dim`` after manuals were indexed requires deleting the index (see
+    ``docs/adr/0002-indexing.md``).
+    """
 
     model_config = _config("EMBEDDING_")
 
+    #: A ``fastembed`` model. bge-small-en-v1.5 is a ~67 MB quantized ONNX download.
     model: str = "BAAI/bge-small-en-v1.5"
     dim: int = 384
+    #: Where the model is downloaded once; default ``<data_dir>/cache/fastembed``.
+    cache_dir: Path | None = None
+    #: ONNX Runtime threads; ``None`` uses every core.
+    threads: int | None = None
+    batch_size: int = 16
+    #: ``docling`` (layout, headings and tables) or ``pdf_text`` (plain page text, no models).
+    parser: str = "docling"
+    #: OCR for scanned manuals (docling only; downloads OCR models and is slow on CPU).
+    ocr: bool = False
+    #: Upper bound for one text chunk; a section longer than this is split.
+    max_chunk_chars: int = 1500
 
 
 class CalendarSettings(BaseSettings):
@@ -101,30 +117,6 @@ class SearchSettings(BaseSettings):
     max_results: int = 5
 
 
-class LegacyRagSettings(BaseSettings):
-    """Temporary: config of the RAGAnything/LightRAG pipeline until #4 replaces it."""
-
-    model_config = _config("LEGACY_")
-
-    openai_api_key: SecretStr = Field(
-        default=SecretStr(""),
-        validation_alias=AliasChoices("LEGACY_OPENAI_API_KEY", "OPENAI_API_KEY"),
-    )
-    openai_base_url: str | None = Field(
-        default=None,
-        validation_alias=AliasChoices("LEGACY_OPENAI_BASE_URL", "OPENAI_BASE_URL"),
-    )
-    llm_model: str = "gpt-4o-mini"
-    embedding_model: str = "text-embedding-3-small"
-    embedding_dim: int = 1536
-    #: ``docling`` or ``mineru``.
-    parser: str = "docling"
-    #: ``auto``, ``ocr`` or ``txt``.
-    parse_method: str = "txt"
-    #: LightRAG query mode used for retrieval.
-    query_mode: str = "mix"
-
-
 class Settings(BaseSettings):
     """Top-level settings. Feature settings are nested models with their own prefix."""
 
@@ -134,15 +126,14 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     #: Largest accepted upload.
     max_upload_mb: int = 200
-    #: Indexer/retriever implementation. Only ``legacy_raganything`` exists until #4.
-    retrieval_backend: str = "legacy_raganything"
+    #: Indexer/retriever implementation: ``sqlite_vec`` (#4, chunks + vectors in ``db_path``).
+    retrieval_backend: str = "sqlite_vec"
 
     homebox: HomeboxSettings = Field(default_factory=HomeboxSettings)
     llm: LLMSettings = Field(default_factory=LLMSettings)
     embedding: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     calendar: CalendarSettings = Field(default_factory=CalendarSettings)
     search: SearchSettings = Field(default_factory=SearchSettings)
-    legacy: LegacyRagSettings = Field(default_factory=LegacyRagSettings)
 
     @property
     def uploads_dir(self) -> Path:
