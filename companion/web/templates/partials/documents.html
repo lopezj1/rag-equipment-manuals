@@ -1,0 +1,14 @@
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if documents %}
+<ul class="doclist">
+  {% for d in documents %}
+  <li>
+    <span class="name">{{ d.filename }}</span>
+    <span class="status status-{{ d.status }}" {% if d.error %}title="{{ d.error }}"{% endif %}>{{ d.status }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="hint">No manuals yet. Upload a PDF to get started.</p>
+{% endif %}

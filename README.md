@@ -1,108 +1,75 @@
-# RAG Equipment Manuals
+# Homebox companion (rag-equipment-manuals)
 
-A Retrieval-Augmented Generation (RAG) system for processing equipment manuals and answering questions about them using LLMs.
+A companion service for [Homebox](https://github.com/sysadminsmedia/homebox). Homebox stays the
+system of record for equipment, locations, attachments and maintenance entries. The companion
+adds what Homebox lacks:
 
-## Features
+- chat over the equipment manuals, with citations
+- maintenance schedule extraction from manuals (written back to Homebox)
+- an ICS calendar feed with defer links
+- QR item pages for phones
+- finding manuals on the web
 
-- 📤 **Upload & Process Documents**: Add PDF manuals to the system via a user-friendly Streamlit interface
-- 💬 **Interactive Queries**: Ask questions about your documents and get intelligent responses powered by LLMs
-- 📋 **Document Tracking**: See a list of all processed files
-- 🧠 **RAG Pipeline**: Uses RAGAnything for document parsing and vector-based retrieval
+Roadmap and status: epic [#1](https://github.com/lopezj1/rag-equipment-manuals/issues/1).
+This foundation (#2) has the app skeleton, upload + chat through the legacy RAGAnything
+pipeline, and the interfaces later features build on.
 
-## Setup
+## Architecture
 
-### Prerequisites
+One FastAPI app (`companion.web:app`) serves a JSON/HTTP API and server-rendered Jinja2 + HTMX
+pages. See [ADR 0001](docs/adr/0001-architecture.md).
 
-- Python 3.12+
-- OpenAI API key
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone <repository-url>
-cd rag-equipment-manuals
+```
+companion/
+  config.py        settings (pydantic-settings), one model per feature
+  homebox/         Item/Attachment/MaintenanceEntry models, HomeboxClient protocol (#3)
+  ingest/          Indexer protocol, IngestService + SQLite ledger (index each file once)
+  retrieval/       Retriever protocol, Chunk; legacy_raganything.py (temporary)
+  llm/             LLM protocol (complete / stream / structured)
+  chat/            ChatService: retrieve, then answer
+  maintenance/ calendar/ finder/ labels/     later features
+  web/             app factory, routes/<feature>.py (one APIRouter each), templates/, static/
+tests/
+  fakes.py         FakeHomebox, FakeIndexer, FakeRetriever, FakeLLM
 ```
 
-2. Create a virtual environment:
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
+## Development
 
-3. Install dependencies:
-```bash
-uv pip install -e .
-```
-
-4. Create a `.env` file with your API keys and settings:
-```env
-OPENAI_API_KEY=your-api-key-here
-OPENAI_BASE_URL=https://api.openai.com/v1
-OUTPUT_DIR=./output
-PARSER=docling
-PARSE_METHOD=txt
-```
-
-## Usage
-
-### Streamlit Web Interface (Recommended)
-
-Run the interactive Streamlit app:
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.12. torch is taken CPU-only.
 
 ```bash
-streamlit run streamlit_app.py
+uv sync                       # app + dev tools
+cp .env.example .env          # set OPENAI_API_KEY for the legacy pipeline
+uv run uvicorn companion.web:app --reload --port 8000
+# open http://localhost:8000, upload a PDF manual, ask a question
 ```
 
-Then:
-1. Upload a PDF in the sidebar under **📤 Upload Documents**
-2. Wait for processing to complete
-3. Ask questions in the main area under **💬 Query Your Documents**
-4. View processed files in the sidebar under **📋 Processed Files**
+The first upload downloads the parser's models (about 0.5 GB) into the Hugging Face cache.
 
-### Command Line
-
-For one-shot processing and querying:
+Checks (the same as CI):
 
 ```bash
-python main.py
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest -q
 ```
 
-For interactive service mode:
+Tests use the in-memory fakes in `tests/fakes.py`; they make no network or API calls.
 
-```bash
-python main.py --service
-```
+## Configuration
 
-Service mode commands:
-- `process <file_path> [output_dir]` - Process a document
-- `query <text>` - Query the RAG system
-- `help` - Show available commands
-- `exit` - Exit the service
+Environment variables or `.env`, one prefix per feature (`COMPANION_`, `HOMEBOX_`, `LLM_`,
+`EMBEDDING_`, `CALENDAR_`, `SEARCH_`, `LEGACY_`). See [`.env.example`](.env.example) and
+[`companion/config.py`](companion/config.py).
 
-## Project Structure
+## Deployment
 
-```
-.
-├── streamlit_app.py          # Web UI for interactive use
-├── main.py                   # CLI entry point
-├── document_processing.py    # Document processing logic
-├── query_handling.py         # Query execution logic
-├── service.py                # Interactive service mode
-├── inputs/                   # Upload directory for input PDFs
-├── output/                   # Processed document outputs
-├── rag_storage/              # Vector store and metadata
-└── pyproject.toml            # Project dependencies
-```
+A Docker image is built from [`docker/Dockerfile`](docker/Dockerfile) and published to
+`ghcr.io/lopezj1/rag-equipment-manuals` on every push to `main`. It runs next to Homebox from
+a compose stack on the home server: see [docs/deploy.md](docs/deploy.md).
 
-## Dependencies
+## Docs
 
-- `raganything` - RAG framework
-- `docling` / `mineru` - Document parsing
-- `openai` - LLM API
-- `streamlit` - Web interface
-- `python-dotenv` - Environment configuration
-
-## License
-
-MIT
+- [ADR 0001: app shape](docs/adr/0001-architecture.md)
+- [Deployment](docs/deploy.md)
+- [Epic #1 execution plan](docs/plans/epic-1-plan.md)

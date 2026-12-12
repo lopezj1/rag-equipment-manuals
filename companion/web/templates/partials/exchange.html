@@ -1,0 +1,18 @@
+<div class="msg user">{{ question }}</div>
+{% if error %}
+<div class="msg assistant error">{{ error }}</div>
+{% else %}
+<div class="msg assistant">
+  <div class="answer">{{ answer.text }}</div>
+  {% if answer.chunks %}
+  <details class="sources">
+    <summary>Sources ({{ answer.chunks | length }})</summary>
+    <ol>
+      {% for c in answer.chunks %}
+      <li><code>{{ c.attachment_id }}</code>{% if c.page %}, page {{ c.page }}{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endif %}
+</div>
+{% endif %}
