@@ -114,8 +114,8 @@ the pipeline works on this host; they say nothing about retrieval quality on rea
   minutes to parse (one at a time; `IngestService` serialises indexing).
 - Docling needs about 2 GB of RAM while parsing and ~0.5 GB of models in the data volume.
 - The image loses RAG-Anything, LightRAG and mineru (OpenCV via mineru, ultralytics, polars,
-  modelscope, ...). site-packages shrink by about 265 MB; the image goes from about 2.1 GB to
-  roughly 1.85 GB (CI's image job prints the real size). torch stays, CPU-only, for docling.
+  modelscope, ...). site-packages shrink by about 265 MB; the image built by CI is 1.73 GB
+  (about 2.1 GB before). torch stays, CPU-only, for docling.
 - Cross-document, multi-hop questions are not a target. If they become one, a graph can be
   added later on top of the same chunks.
 - Changing `EMBEDDING_MODEL` means re-indexing: drop the `manual_*` tables and re-submit.

@@ -23,7 +23,7 @@ The repo only builds the image. The running stack lives on the home server in
   model cache (`HF_HOME=/data/cache/huggingface`, about 0.5 GB after the first upload), the
   embedding model (`/data/cache/fastembed`, ~67 MB) and the source PDFs (`/data/manuals`).
 
-Size: about 1.85 GB (estimate; 2.1 GB before #4 removed RAGAnything/LightRAG/mineru), mostly
+Size: about 1.73 GB (2.1 GB before #4 removed RAGAnything/LightRAG/mineru), mostly
 torch (CPU, ~0.6 GB), OpenCV, scipy, onnxruntime and transformers, pulled in by docling.
 
 `.github/workflows/image.yml` builds it on pull requests that touch the image, smoke-tests
