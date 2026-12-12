@@ -13,6 +13,7 @@ from companion.chat.service import ChatService
 from companion.config import Settings
 from companion.homebox.client import HomeboxClient
 from companion.ingest.service import IngestService
+from companion.maintenance.service import MaintenanceService
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -27,6 +28,8 @@ class Services:
     chat: ChatService
     #: ``None`` until #3 adds the real client.
     homebox: HomeboxClient | None = None
+    #: Maintenance extraction, review and scheduling (#6).
+    maintenance: MaintenanceService | None = None
 
 
 def get_services(request: Request) -> Services:

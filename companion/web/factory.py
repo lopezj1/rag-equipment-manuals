@@ -17,6 +17,7 @@ from companion.ingest.base import Indexer
 from companion.ingest.ledger import IngestLedger
 from companion.ingest.service import IngestService
 from companion.llm.base import LLM
+from companion.maintenance import MaintenanceService, MaintenanceStore
 from companion.retrieval.base import Retriever
 from companion.web.deps import STATIC_DIR, Services
 from companion.web.routes import (
@@ -67,11 +68,13 @@ def create_app(
         llm = llm or b_llm
 
     ledger = IngestLedger(settings.db_path)
+    maintenance_store = MaintenanceStore(settings.db_path)
     services = Services(
         settings=settings,
         ingest=IngestService(ledger, indexer, settings.uploads_dir),
         chat=ChatService(retriever, llm),
         homebox=homebox,
+        maintenance=MaintenanceService(maintenance_store, retriever, llm, homebox),
     )
 
     @asynccontextmanager
@@ -83,6 +86,7 @@ def create_app(
         if close is not None:
             await close()
         ledger.close()
+        maintenance_store.close()
 
     app = FastAPI(title="Homebox companion", version=__version__, lifespan=lifespan)
     app.state.services = services

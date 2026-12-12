@@ -1,0 +1,7 @@
+{% if t.attachment_id %}
+<span class="mnt-meta">Source:
+  <a href="/manuals/{{ t.attachment_id }}.pdf{% if t.page %}#page={{ t.page }}{% endif %}"
+     target="_blank" rel="noopener">{{ t.attachment_id }}{% if t.page %}, page {{ t.page }}{% endif %}</a></span>
+{% else %}
+<span class="mnt-meta">No source citation; check the manual before accepting.</span>
+{% endif %}

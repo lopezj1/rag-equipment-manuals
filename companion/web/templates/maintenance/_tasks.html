@@ -1,0 +1,13 @@
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if not tasks %}
+<p class="hint">No tasks yet. Use "Extract from manuals" to propose some.</p>
+{% else %}
+<div class="mnt-list">
+  {% for status in ["proposed", "accepted", "rejected"] %}
+  {% for t in tasks if t.status == status %}
+  {% include "maintenance/_task.html" %}
+  {% endfor %}
+  {% endfor %}
+</div>
+{% endif %}

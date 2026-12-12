@@ -1,0 +1,33 @@
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+<form hx-post="/maintenance/meter/{{ asset_id }}" hx-target="#meter" hx-disabled-elt="find button">
+  <label>Reading
+    <input type="number" name="value" min="0" step="any" required inputmode="decimal"></label>
+  <label>Unit
+    <select name="unit">
+      {% for u in units %}<option value="{{ u }}" {% if u == unit %}selected{% endif %}>{{ u }}</option>{% endfor %}
+    </select></label>
+  <label>Date
+    <input type="date" name="reading_date" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}"></label>
+  <button type="submit">Save reading</button>
+</form>
+<p class="mnt-meta">
+  {% if rate %}Average use: {{ '%.1f' % rate }} {{ unit }}/day.
+  {% else %}Two readings on different days are needed to estimate due dates.{% endif %}
+</p>
+{% if usage_tasks %}
+<ul>
+  {% for t in usage_tasks %}
+  <li>{{ t.task }}: every {{ t.interval_text }},
+    {% if t.next_due %}due about {{ t.next_due.isoformat() }}{% else %}no estimate yet{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if readings %}
+<table>
+  <thead><tr><th>Date</th><th>Reading</th></tr></thead>
+  <tbody>
+    {% for r in readings %}<tr><td>{{ r.reading_date.isoformat() }}</td><td>{{ '%g' % r.value }} {{ r.unit }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}

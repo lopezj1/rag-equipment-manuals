@@ -1,0 +1,24 @@
+<style>
+  .mnt-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+  .mnt-list { display: flex; flex-direction: column; gap: .75rem; }
+  .mnt-task { padding: .75rem; border: 1px solid var(--line); border-radius: .6rem;
+              background: var(--card); }
+  .mnt-task.rejected { opacity: .6; }
+  .mnt-task h3 { margin: 0 0 .35rem; font-size: 1.02rem; }
+  .mnt-grid { display: grid; gap: .5rem; grid-template-columns: 1fr; }
+  @media (min-width: 40rem) { .mnt-grid { grid-template-columns: 1fr 1fr; } }
+  .mnt-grid label { display: flex; flex-direction: column; gap: .2rem; font-size: .9rem;
+                    color: var(--muted); }
+  .mnt-grid .wide { grid-column: 1 / -1; }
+  .mnt-task input, .mnt-task select, .mnt-task textarea, .mnt-meter input, .mnt-meter select {
+    padding: .55rem; font-size: 1rem; border-radius: .5rem; border: 1px solid var(--line);
+    background: var(--card); color: var(--fg); min-width: 0; }
+  .mnt-interval { display: flex; gap: .4rem; }
+  .mnt-interval input { width: 6rem; }
+  .mnt-meta { color: var(--muted); font-size: .9rem; }
+  button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  .notice { padding: .5rem .75rem; border-radius: .5rem; background: var(--user); }
+  .mnt-meter form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+  .mnt-meter table { border-collapse: collapse; width: 100%; margin-top: .75rem; }
+  .mnt-meter td, .mnt-meter th { text-align: left; padding: .35rem; border-bottom: 1px solid var(--line); }
+</style>
