@@ -1,0 +1,11 @@
+{
+  "status": 201,
+  "json": {
+    "id": "3e492f6e-a5ac-4460-bc2f-1ca7e7d347c1",
+    "completedDate": "",
+    "scheduledDate": "2027-01-15",
+    "name": "Change oil",
+    "description": "10W-30, 0.4 l",
+    "cost": "0"
+  }
+}

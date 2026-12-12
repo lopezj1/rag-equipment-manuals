@@ -1,0 +1,12 @@
+{
+  "status": 201,
+  "json": {
+    "id": "d9f7dfa9-f3bd-420c-bf20-e6a22de4e083",
+    "userId": "06dd02c4-96ef-490a-a1df-367cc786fb8d",
+    "name": "fixtures",
+    "createdAt": "2026-12-12T14:58:16.199900032Z",
+    "expiresAt": "2027-01-11T14:58:16.199884486Z",
+    "lastUsedAt": null,
+    "token": "hb_APIKEY"
+  }
+}

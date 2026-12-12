@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "json": [
+    {
+      "id": "3e492f6e-a5ac-4460-bc2f-1ca7e7d347c1",
+      "completedDate": "",
+      "scheduledDate": "2027-01-15",
+      "name": "Change oil",
+      "description": "10W-30, 0.4 l",
+      "cost": "0",
+      "itemName": "Generator",
+      "itemID": "dc14b1a3-6bb1-499e-a66f-8edfa44a6606"
+    }
+  ]
+}

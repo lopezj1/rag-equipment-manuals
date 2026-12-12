@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
@@ -49,4 +50,30 @@ class HomeboxClient(Protocol):
         self, entry_id: str, entry: MaintenanceEntryIn
     ) -> MaintenanceEntry:
         """Replace the fields of an existing maintenance entry."""
+        ...
+
+    # --- added in #3 (additive) ------------------------------------------------------------
+
+    async def get_item_by_asset_id(self, asset_id: str) -> Item | None:
+        """The item with this asset id (``"000-123"``; the dash is optional), or ``None``."""
+        ...
+
+    async def list_scheduled_maintenance(self) -> list[MaintenanceEntry]:
+        """Not yet completed entries of all items, by ``scheduled_date`` ascending.
+
+        Homebox counts an entry as scheduled while ``completed_date`` is empty or in the future.
+        """
+        ...
+
+    async def complete_maintenance(
+        self, entry_id: str, completed: date | None = None
+    ) -> MaintenanceEntry:
+        """Mark an entry done on ``completed`` (default today), keeping its other fields.
+
+        Homebox has no recurrence: creating the next entry is the caller's job.
+        """
+        ...
+
+    async def delete_maintenance(self, entry_id: str) -> None:
+        """Delete a maintenance entry."""
         ...

@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "json": {
+    "health": true,
+    "versions": null,
+    "title": "Homebox",
+    "message": "Track, Manage, and Organize your Things",
+    "build": {
+      "version": "v0.27.1",
+      "commit": "1fd28822634a3d5935c002d569559ef46530d4a0",
+      "buildTime": ""
+    },
+    "latest": {
+      "version": "v0.27.1",
+      "date": "2026-10-23 18:27:49 +0000 UTC"
+    },
+    "demo": false,
+    "allowRegistration": true,
+    "labelPrinting": false,
+    "oidc": {
+      "buttonText": "Sign in with OIDC",
+      "enabled": false,
+      "allowLocal": true
+    },
+    "telemetry": {
+      "enabled": false
+    }
+  }
+}

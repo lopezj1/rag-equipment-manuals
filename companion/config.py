@@ -43,9 +43,20 @@ class HomeboxSettings(BaseSettings):
     model_config = _config("HOMEBOX_")
 
     url: str = "http://localhost:7745"
-    #: Login of the dedicated companion user in Homebox; its login yields the API token.
+    #: API key (``hb_...``) of the dedicated companion user: preferred (see docs/homebox-api.md).
+    api_key: SecretStr = SecretStr("")
+    #: Fallback when no API key is set: login of the companion user (token refreshed).
     username: str = ""
     password: SecretStr = SecretStr("")
+    #: Seconds between background syncs of items and manuals; 0 disables the loop.
+    sync_interval: int = 900
+    #: Per-request timeout in seconds (attachment downloads get 10x).
+    timeout: float = 30.0
+
+    @property
+    def configured(self) -> bool:
+        """Whether there are credentials to talk to Homebox."""
+        return bool(self.api_key.get_secret_value() or self.username)
 
 
 class LLMProvider(StrEnum):

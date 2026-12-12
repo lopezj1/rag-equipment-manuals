@@ -9,10 +9,12 @@ the real implementations exist.
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import TypeVar
 
@@ -54,6 +56,7 @@ class FakeHomebox:
     ) -> Attachment:
         fields.setdefault("type", "manual")
         fields.setdefault("mime_type", "application/pdf")
+        fields.setdefault("fingerprint", hashlib.sha256(data).hexdigest())
         att = Attachment(
             id=fields.pop("id", None) or _new_id("att"), item_id=item_id, title=title, **fields
         )
@@ -108,6 +111,39 @@ class FakeHomebox:
         self.maintenance[entry_id] = updated
         return updated
 
+    async def get_item_by_asset_id(self, asset_id: str) -> Item | None:
+        want = asset_id.replace("-", "")
+        return next(
+            (i for i in self.items.values() if (i.asset_id or "").replace("-", "") == want), None
+        )
+
+    async def list_scheduled_maintenance(self) -> list[MaintenanceEntry]:
+        today = date.today()
+        entries = [
+            m
+            for m in self.maintenance.values()
+            if m.completed_date is None or m.completed_date > today
+        ]
+        return sorted(entries, key=lambda m: (m.scheduled_date or date.max, m.name))
+
+    async def complete_maintenance(
+        self, entry_id: str, completed: date | None = None
+    ) -> MaintenanceEntry:
+        old = self.maintenance[entry_id]
+        done = old.model_copy(update={"completed_date": completed or date.today()})
+        self.maintenance[entry_id] = done
+        return done
+
+    async def delete_maintenance(self, entry_id: str) -> None:
+        del self.maintenance[entry_id]
+
+    # --- test helpers ----------------------------------------------------------------------
+
+    def remove_attachment(self, attachment_id: str) -> None:
+        """Delete an attachment as a Homebox user would."""
+        del self.attachments[attachment_id]
+        self.files.pop(attachment_id, None)
+
 
 @dataclass
 class IndexCall:
@@ -119,11 +155,14 @@ class IndexCall:
 
 @dataclass
 class FakeIndexer:
-    """Records ``index`` calls. Set ``fail_with`` to make ``index`` raise."""
+    """Records ``index`` calls (``calls``) and ``delete`` calls (``deleted``).
+    Set ``fail_with`` to make ``index`` raise."""
 
     calls: list[IndexCall] = field(default_factory=list)
     indexed: dict[str, str] = field(default_factory=dict)  # attachment_id -> content_hash
     fail_with: Exception | None = None
+    #: attachment ids passed to ``delete``, in order.
+    deleted: list[str] = field(default_factory=list)
 
     async def index(
         self, attachment_id: str, item_id: str | None, pdf_path: Path, metadata: dict[str, str]
@@ -134,6 +173,7 @@ class FakeIndexer:
         self.indexed[attachment_id] = metadata["content_hash"]
 
     async def delete(self, attachment_id: str) -> None:
+        self.deleted.append(attachment_id)
         self.indexed.pop(attachment_id, None)
 
     async def is_indexed(self, content_hash: str) -> bool:

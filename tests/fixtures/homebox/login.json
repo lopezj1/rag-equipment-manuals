@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "json": {
+    "token": "Bearer SESSIONTOKEN",
+    "expiresAt": "2026-12-19T14:58:16.187995264Z",
+    "attachmentToken": "ATTACHMENTTOKEN"
+  }
+}

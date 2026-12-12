@@ -36,6 +36,9 @@ class Attachment(BaseModel):
     type: str = "attachment"
     mime_type: str | None = None
     primary: bool = False
+    #: Changes exactly when the file's bytes change (Homebox: the content-addressed storage
+    #: path). ``None`` when unknown; the sync then compares content hashes after download.
+    fingerprint: str | None = None
 
 
 class MaintenanceEntryIn(BaseModel):

@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "json": {
+    "raw": "REFRESHEDTOKEN",
+    "attachmentToken": "ATTACHMENTTOKEN2",
+    "expiresAt": "2026-12-19T14:58:16.206944326Z"
+  }
+}
