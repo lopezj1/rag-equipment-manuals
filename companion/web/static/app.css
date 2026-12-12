@@ -43,3 +43,17 @@ button[disabled] { opacity: .6; }
 .hint { color: var(--muted); }
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
+/* Item page partials and label picker (#8) */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .6rem;
+        padding: .75rem 1rem; margin-bottom: 1rem; }
+.card h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.actions, .quick-questions, .defer { display: flex; flex-wrap: wrap; gap: .5rem;
+                                     align-items: center; margin: .5rem 0; }
+a.button { display: inline-block; padding: .7rem 1rem; border-radius: .5rem; font-size: 1rem;
+           background: var(--accent); color: #fff; text-decoration: none; }
+.button.secondary, button.secondary { background: transparent; color: var(--accent);
+                                      border: 1px solid var(--accent); }
+.entry.overdue .due { color: var(--err); font-weight: 600; }
+.label-picker fieldset { border: 1px solid var(--line); border-radius: .5rem; margin: 0 0 1rem; }
+.label-picker label { display: block; padding: .2rem 0; }
+.label-picker select, .label-picker input[type=number] { padding: .4rem; font-size: 1rem; }

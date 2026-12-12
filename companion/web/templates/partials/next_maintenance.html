@@ -1,0 +1,41 @@
+{#- Next scheduled maintenance for one item, with defer buttons (#8).
+
+Included by item.html (#5):  {% include "partials/next_maintenance.html" ignore missing %}
+
+Context (build with companion.labels.context.item_page_context):
+  item                 companion.homebox.models.Item              required
+  next_entry           MaintenanceEntry | None   earliest scheduled, not completed entry;
+                                                 None/undefined shows "nothing scheduled"
+  next_entry_overdue   bool                      optional; marks the entry overdue
+
+Defer posts to POST /calendar/defer/{entry_id} (owned by #7) with form field offset=1d|1w|1m
+and puts the returned HTMX fragment into #next-maintenance-result.
+-#}
+<section id="next-maintenance" class="card next-maintenance" aria-labelledby="next-maintenance-h">
+  <h2 id="next-maintenance-h">Next maintenance</h2>
+  {% if next_entry %}
+  <p class="entry{% if next_entry_overdue %} overdue{% endif %}">
+    <strong>{{ next_entry.name }}</strong>
+    <span class="due">
+      {%- if next_entry_overdue %} overdue since{% else %} due{% endif %}
+      <time datetime="{{ next_entry.scheduled_date.isoformat() }}">
+        {{- next_entry.scheduled_date.strftime("%a %d %b %Y") -}}
+      </time>
+    </span>
+  </p>
+  {% if next_entry.description %}<p class="hint">{{ next_entry.description }}</p>{% endif %}
+  <div class="defer" role="group" aria-label="Defer this maintenance"
+       hx-target="#next-maintenance-result" hx-swap="innerHTML"
+       hx-disabled-elt="find button">
+    <span class="hint">Defer:</span>
+    {% for offset, text in [("1d", "1 day"), ("1w", "1 week"), ("1m", "1 month")] %}
+    <button type="button" class="secondary"
+            hx-post="/calendar/defer/{{ next_entry.id }}"
+            hx-vals='{"offset": "{{ offset }}"}'>{{ text }}</button>
+    {% endfor %}
+  </div>
+  <div id="next-maintenance-result" aria-live="polite"></div>
+  {% else %}
+  <p class="hint">Nothing scheduled for {{ item.name }}.</p>
+  {% endif %}
+</section>

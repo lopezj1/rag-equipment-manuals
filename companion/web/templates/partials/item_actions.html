@@ -1,0 +1,52 @@
+{#- Actions on the item page: manual, quick questions, Homebox link, label (#8).
+
+Included by item.html (#5):  {% include "partials/item_actions.html" ignore missing %}
+
+Context (build with companion.labels.context.item_page_context):
+  item              companion.homebox.models.Item          required
+  manual_url        str | None    e.g. /manuals/<attachment id>.pdf (route owned by #4)
+  homebox_item_url  str | None    the item in Homebox's web UI (LABELS_HOMEBOX_PUBLIC_URL)
+  label_url         str | None    /labels?asset_id=<asset id>
+  quick_questions   list of objects with .label and .question
+
+Every variable but item is optional; a missing one hides its button.
+
+Quick-question buttons fill the page's chat input (the first [name=question] field, as in
+chat.html) and focus it; with no chat input on the page they open the chat at /?q=<question>.
+-#}
+<section class="card item-actions" aria-label="Actions">
+  <div class="actions">
+    {% if manual_url %}
+    <a class="button" href="{{ manual_url }}" target="_blank" rel="noopener">Open manual</a>
+    {% else %}
+    <span class="hint">No manual attached yet.</span>
+    {% endif %}
+    {% if homebox_item_url %}
+    <a class="button secondary" href="{{ homebox_item_url }}" rel="noopener">Open in Homebox</a>
+    {% endif %}
+    {% if label_url %}
+    <a class="button secondary" href="{{ label_url }}">Print label</a>
+    {% endif %}
+  </div>
+  {% if quick_questions %}
+  <div class="quick-questions" role="group" aria-label="Quick questions">
+    <span class="hint">Ask:</span>
+    {% for q in quick_questions %}
+    <button type="button" class="secondary quick-q" data-question="{{ q.question }}"
+            onclick="companionAsk(this.dataset.question)">{{ q.label }}</button>
+    {% endfor %}
+  </div>
+  <script>
+    function companionAsk(question) {
+      var input = document.querySelector("[name=question]");
+      if (!input) {
+        window.location.href = "/?q=" + encodeURIComponent(question);
+        return;
+      }
+      input.value = question;
+      input.focus();
+      input.scrollIntoView({block: "center"});
+    }
+  </script>
+  {% endif %}
+</section>
