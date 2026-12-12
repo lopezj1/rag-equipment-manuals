@@ -30,9 +30,10 @@ and Homebox's own absolute URLs (its labels and links) in the same `.env`:
 HOMEBOX_HOSTNAME=192.168.1.10:3100   # -> HBOX_OPTIONS_HOSTNAME
 ```
 
-The compose file passes `HOMEBOX_HOSTNAME` to Homebox as `HBOX_OPTIONS_HOSTNAME` (host and
-port; check one Homebox label after changing it, since Homebox builds its label URL from this
-value). Then `docker compose up -d`.
+The compose file passes `HOMEBOX_HOSTNAME` to Homebox as `HBOX_OPTIONS_HOSTNAME`. Homebox adds
+`http://` when the value has no scheme and builds its own label URLs from it (`<base>/a/<asset
+id>`, `<base>/item/<id>`). Left empty, Homebox guesses from the request's `Referer`, so labels
+printed from a VPN or `localhost` session would carry that address. Then `docker compose up -d`.
 
 Check before printing: `/labels` shows the URL the codes will contain. If it says
 `LABELS_BASE_URL is not set`, the codes use whatever address you opened the page with, which is

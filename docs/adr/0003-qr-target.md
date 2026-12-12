@@ -11,18 +11,19 @@ manual, a chat scoped to that item and the next maintenance (with a defer button
 could own the label:
 
 1. **Homebox's own labels.** Homebox 0.27 has a label maker (`GET /api/v1/labelmaker/asset/{id}`,
-   `/labelmaker/item/{id}`, `/labelmaker/location/{id}`, plus `GET /api/v1/qrcode?data=`). Its
-   asset labels encode `<host>/a/<asset id>`, where `<host>` is `HBOX_OPTIONS_HOSTNAME` (falling
-   back to the request host). `/a/<asset id>` is a Homebox web route that resolves the asset id
-   (`GET /api/v1/assets/{id}`) and opens the item in Homebox.
+   `/labelmaker/item/{id}`, `/labelmaker/location/{id}`) and `GET /api/v1/qrcode?data=`, which
+   renders any string as a QR PNG. Per #3's spike (comment on #1):
+   - the base URL is `HBOX_OPTIONS_HOSTNAME` (`http://` is added if it has no scheme); without
+     it Homebox falls back to `X-Forwarded-Host` (with trust-proxy only), then the `Referer`,
+     then the server URL, so unset it depends on where you happened to browse from;
+   - the asset label encodes `<base>/a/<assetId>`, which the Homebox frontend redirects to
+     `/assets/<assetId>` behind the Homebox login; the item label encodes `<base>/item/<entityId>`.
+
+   Either way the scan opens Homebox, not the manual, chat or maintenance.
 2. **Companion labels.** The companion prints its own labels that encode
    `<companion base url>/item/<asset id>`; the item page (#5) shows the manual, chat and next
-   maintenance and links back to Homebox.
-
-Assumption: the label maker routes above come from Homebox 0.27.1's API spec (checked against
-the #3 spike container); the `/a/<asset id>` URL format comes from Homebox's source and docs.
-#3's spike comment on #1 was not posted yet when this was written; if it says otherwise, this
-ADR is updated before approval.
+   maintenance and links back to Homebox (`<Homebox URL>/item/<entityId>`, the same URL Homebox's
+   item labels use).
 
 ## Decision
 
@@ -33,7 +34,7 @@ ADR is updated before approval.
   for label printers (Brother 62 x 29 mm, Dymo 30334). `GET /labels` picks items, a whole
   location and the stock; `GET /labels.pdf` returns the sheet.
 - The URL key is the Homebox **asset id** (`000-123`), not the item UUID: it is short (a smaller,
-  more scannable QR code), human-readable on the label, and stable when an item is re-created.
+  more scannable QR code), and human-readable on the label.
   Homebox's "Ensure Asset IDs" action assigns ids to items that lack one.
 - The item page has an "Open in Homebox" link (`LABELS_HOMEBOX_PUBLIC_URL/item/<uuid>`), so
   editing the item in Homebox is one tap away.
