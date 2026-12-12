@@ -17,3 +17,33 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+
+  homebox-integration:
+    # End-to-end tests of the Homebox client and sync (#3) against a real Homebox.
+    runs-on: ubuntu-24.04
+    services:
+      homebox:
+        image: ghcr.io/sysadminsmedia/homebox:0.27.1
+        env:
+          HBOX_OPTIONS_ALLOW_REGISTRATION: "true"
+          HBOX_OPTIONS_ALLOW_ANALYTICS: "false"
+          # Throwaway instance: a fixed pepper is fine here (never reuse it elsewhere).
+          HBOX_AUTH_API_KEY_PEPPER: ci-only-pepper-0123456789abcdef0123456789abcdef
+        ports:
+          - 7745:7745
+    env:
+      HOMEBOX_TEST_URL: http://localhost:7745
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Wait for Homebox
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf "$HOMEBOX_TEST_URL/api/v1/status" && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: uv run pytest -q -m homebox

@@ -75,13 +75,28 @@ the client then logs in with `stayLoggedIn`, refreshes before expiry, and logs i
 - **Upload:** `POST /v1/entities/{id}/attachments`, `multipart/form-data` with `file`, `name`
   (required, file name incl. extension; 422 without it), `type`, `primary`. Returns the whole
   `EntityOut` (201); the new attachment is in its `attachments` list (match by title/newest).
+  Without `type` the attachment gets type `attachment`. `mimeType` is sniffed from the content
+  by Homebox, not taken from the multipart part.
   Size limit `HBOX_WEB_MAX_UPLOAD_SIZE` (MB, default 10; our compose sets 100).
 - **Update:** `PUT .../attachments/{attachment_id}` `{title, type, primary}`. **Delete:** `DELETE`
   -> 204.
 - External link attachments (`POST .../attachments/external`) exist; they have no file to index.
 
 The companion indexes attachments with `type == "manual"` (and `attachment`, the default type)
-whose `mimeType` is `application/pdf`.
+whose `mimeType` is `application/pdf` (and whose bytes start with `%PDF-`).
+
+## 9. Companion implementation (#3)
+
+- `companion/homebox/http.py`: `HomeboxHTTPClient` (API key or login + refresh, retries on
+  connection errors and 502/503/504, 404 -> `KeyError`).
+- `companion/homebox/cache.py`: `ItemCache`, tables `homebox_items` and `homebox_attachments`
+  in the companion DB. Attachment id -> `content_hash`; the PDF is stored at
+  `IngestService.path_for(content_hash)`.
+- `companion/homebox/sync.py`: `HomeboxSync`, runs every `HOMEBOX_SYNC_INTERVAL` seconds
+  (default 900, 0 = off) and on `POST /homebox/sync` (`?wait=true`, `?retry_failed=true`);
+  `GET /homebox/sync` shows the last report. `item_hooks` run per synced item.
+- `companion/homebox/maintenance.py`: `list_scheduled`, `reschedule`, `append_note`,
+  `as_input`, `is_scheduled`.
 
 ## 4. Maintenance
 
