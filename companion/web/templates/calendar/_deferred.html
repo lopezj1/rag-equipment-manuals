@@ -1,0 +1,9 @@
+{# HTMX fragment from POST /calendar/defer/{entry_id}. #}
+<div class="defer-result" id="defer-{{ entry_id }}">
+{% if error %}
+  <p class="notice error">{{ error }}</p>
+{% else %}
+  <p class="notice">Deferred by {{ offset }}: <strong>{{ entry.name }}</strong> is now due
+    <time datetime="{{ entry.scheduled_date.isoformat() }}">{{ entry.scheduled_date.strftime("%a %-d %b %Y") }}</time>.</p>
+{% endif %}
+</div>
