@@ -8,8 +8,10 @@ Context (build with companion.labels.context.item_page_context):
                                                  None/undefined shows "nothing scheduled"
   next_entry_overdue   bool                      optional; marks the entry overdue
 
-Defer posts to POST /calendar/defer/{entry_id} (owned by #7) with form field offset=1d|1w|1m
-and puts the returned HTMX fragment into #next-maintenance-result.
+Defer posts to POST /calendar/defer/{entry_id} (owned by #7) with form fields offset=1d|1w|1m
+and item_id, and puts the returned fragment into #next-maintenance-result. Error fragments
+(4xx, e.g. 404/409/422) are swapped in too: htmx skips 4xx responses by default, so the
+before-swap handler on the form turns them into normal swaps.
 -#}
 <section id="next-maintenance" class="card next-maintenance" aria-labelledby="next-maintenance-h">
   <h2 id="next-maintenance-h">Next maintenance</h2>
@@ -24,16 +26,19 @@ and puts the returned HTMX fragment into #next-maintenance-result.
     </span>
   </p>
   {% if next_entry.description %}<p class="hint">{{ next_entry.description }}</p>{% endif %}
-  <div class="defer" role="group" aria-label="Defer this maintenance"
-       hx-target="#next-maintenance-result" hx-swap="innerHTML"
-       hx-disabled-elt="find button">
+  <form class="defer" role="group" aria-label="Defer this maintenance"
+        hx-target="#next-maintenance-result" hx-swap="innerHTML"
+        hx-disabled-elt="find button"
+        hx-on::before-swap="var s = event.detail.xhr.status;
+          if (s >= 400 && s < 500) { event.detail.shouldSwap = true; event.detail.isError = false; }">
+    <input type="hidden" name="item_id" value="{{ next_entry.item_id }}">
     <span class="hint">Defer:</span>
     {% for offset, text in [("1d", "1 day"), ("1w", "1 week"), ("1m", "1 month")] %}
     <button type="button" class="secondary"
             hx-post="/calendar/defer/{{ next_entry.id }}"
             hx-vals='{"offset": "{{ offset }}"}'>{{ text }}</button>
     {% endfor %}
-  </div>
+  </form>
   <div id="next-maintenance-result" aria-live="polite"></div>
   {% else %}
   <p class="hint">Nothing scheduled for {{ item.name }}.</p>

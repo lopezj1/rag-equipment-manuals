@@ -244,6 +244,20 @@ def test_next_maintenance_partial():
     assert 'id="next-maintenance-result"' in html
 
 
+def test_defer_sends_item_id_and_swaps_errors():
+    html = _render(
+        "next_maintenance",
+        item=Item(id="i1", name="Tractor"),
+        next_entry=_entry("mnt-9", date(2026, 12, 1)),
+    )
+    form = html[html.index('<form class="defer"') : html.index("</form>")]
+    assert '<input type="hidden" name="item_id" value="i1">' in form
+    assert form.count('<button type="button"') == 3  # no native submit, htmx posts the form
+    assert "hx-on::before-swap=" in form
+    assert "s >= 400 && s < 500" in form and "event.detail.shouldSwap = true" in form
+    assert "event.detail.isError = false" in form
+
+
 def test_next_maintenance_partial_empty():
     html = _render("next_maintenance", item=Item(id="i1", name="Tractor"))
     assert "Nothing scheduled for Tractor" in html and "hx-post" not in html
