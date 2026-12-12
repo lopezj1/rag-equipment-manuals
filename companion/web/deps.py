@@ -11,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 
 from companion.chat.service import ChatService
 from companion.config import Settings
+from companion.finder.service import FinderService
 from companion.homebox.client import HomeboxClient
 from companion.ingest.service import IngestService
 
@@ -27,6 +28,8 @@ class Services:
     chat: ChatService
     #: ``None`` until #3 adds the real client.
     homebox: HomeboxClient | None = None
+    #: Manual finder and direct uploads to Homebox (#9).
+    finder: FinderService | None = None
 
 
 def get_services(request: Request) -> Services:

@@ -1,0 +1,22 @@
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if candidates %}
+<ol class="candidates">
+  {% for c in candidates %}
+  <li class="candidate">
+    <div class="meta">
+      <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ c.title }}</a>
+      <span class="domain">{{ c.domain }}</span>
+      {% if c.snippet %}<p class="snippet">{{ c.snippet }}</p>{% endif %}
+    </div>
+    <div class="preview" id="preview-{{ loop.index }}">
+      <button type="button" hx-post="/finder/{{ asset_id | urlencode }}/preview"
+              hx-vals='{{ {"url": c.url, "title": c.title} | tojson }}'
+              hx-target="#preview-{{ loop.index }}" hx-disabled-elt="this">
+        Preview<span class="htmx-indicator"> ...</span></button>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% elif not error %}
+<p class="hint">No candidates found. Try another query, e.g. with the model number only.</p>
+{% endif %}

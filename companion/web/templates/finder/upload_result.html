@@ -1,0 +1,7 @@
+{% if error %}
+<p class="notice error">{{ error }} <a href="/documents/upload">Upload to an item</a></p>
+{% else %}
+<p class="notice">Attached "{{ attachment.title }}" to {{ item.name }}.
+  {% if sync %}Indexing starts with the sync that was just requested.{% else %}It is indexed on the next Homebox sync.{% endif %}</p>
+{% if sync %}<div hx-post="{{ sync_path }}" hx-trigger="load" hx-swap="none"></div>{% endif %}
+{% endif %}

@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from companion import __version__
 from companion.chat.service import ChatService
 from companion.config import Settings, get_settings
+from companion.finder.service import FinderService, build_search_provider
 from companion.homebox.client import HomeboxClient
 from companion.ingest.base import Indexer
 from companion.ingest.ledger import IngestLedger
@@ -72,6 +73,7 @@ def create_app(
         ingest=IngestService(ledger, indexer, settings.uploads_dir),
         chat=ChatService(retriever, llm),
         homebox=homebox,
+        finder=FinderService(settings, homebox, build_search_provider(settings)),
     )
 
     @asynccontextmanager

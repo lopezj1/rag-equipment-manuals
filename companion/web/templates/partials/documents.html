@@ -1,5 +1,9 @@
 {% if message %}<p class="notice">{{ message }}</p>{% endif %}
 {% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% if homebox %}
+<p class="hint">Manuals live in Homebox. <a href="/documents/upload">Upload a PDF to an item</a>,
+  or use "Find a manual" on an item page.</p>
+{% endif %}
 {% if documents %}
 <ul class="doclist">
   {% for d in documents %}
@@ -9,6 +13,6 @@
   </li>
   {% endfor %}
 </ul>
-{% else %}
+{% elif not homebox %}
 <p class="hint">No manuals yet. Upload a PDF to get started.</p>
 {% endif %}
