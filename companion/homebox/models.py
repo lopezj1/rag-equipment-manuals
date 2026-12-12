@@ -24,6 +24,8 @@ class Item(BaseModel):
     manufacturer: str | None = None
     model_number: str | None = None
     serial_number: str | None = None
+    #: Free-text notes of the item (Homebox ``notes``); e.g. where a manual was found.
+    notes: str = ""
 
 
 class Attachment(BaseModel):

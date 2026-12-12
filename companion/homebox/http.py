@@ -96,7 +96,46 @@ def item_from_api(data: dict[str, Any]) -> Item:
         manufacturer=_str(data.get("manufacturer")),
         model_number=_str(data.get("modelNumber")),
         serial_number=_str(data.get("serialNumber")),
+        notes=data.get("notes") or "",
     )
+
+
+#: ``EntityOut`` fields that ``PUT /entities/{id}`` takes back unchanged (it is a full replace).
+_ENTITY_PUT_FIELDS = [
+    "archived",
+    "assetId",
+    "description",
+    "insured",
+    "lifetimeWarranty",
+    "manufacturer",
+    "modelNumber",
+    "name",
+    "notes",
+    "purchaseDate",
+    "purchaseFrom",
+    "purchasePrice",
+    "quantity",
+    "serialNumber",
+    "soldDate",
+    "soldNotes",
+    "soldPrice",
+    "soldTo",
+    "syncChildEntityLocations",
+    "warrantyDetails",
+    "warrantyExpires",
+]
+
+
+def entity_update_from_out(data: dict[str, Any]) -> dict[str, Any]:
+    """An ``EntityUpdate`` body that keeps every field of the ``EntityOut`` ``data``."""
+    body = {k: data[k] for k in _ENTITY_PUT_FIELDS if k in data}
+    body["id"] = data["id"]
+    body["entityTypeId"] = (data.get("entityType") or {}).get("id")
+    body["parentId"] = (data.get("parent") or {}).get("id")
+    body["locationId"] = data.get("locationId")
+    body["tagIds"] = [t["id"] for t in data.get("tags") or []]
+    body["fields"] = data.get("fields") or []
+    return {k: v for k, v in body.items() if v is not None}
 
 
 def attachment_from_api(item_id: str, data: dict[str, Any]) -> Attachment:
@@ -292,6 +331,16 @@ class HomeboxHTTPClient:
         if not hits:
             return None
         return await self.get_item(hits[0]["id"])
+
+    async def append_item_notes(self, item_id: str, text: str) -> Item:
+        data = await self._entity(item_id)
+        text = text.strip()
+        if not text:
+            return item_from_api(data)
+        notes = (data.get("notes") or "").rstrip()
+        body = entity_update_from_out(data)
+        body["notes"] = f"{notes}\n{text}" if notes else text
+        return item_from_api(await self._json("PUT", f"/entities/{item_id}", json=body))
 
     # --- attachments -----------------------------------------------------------------------
 

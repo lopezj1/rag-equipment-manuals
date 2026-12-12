@@ -92,7 +92,23 @@ async def test_get_item_maps_entity(api, hb):
         "manufacturer": "Honda",
         "model_number": "EU2200i",
         "serial_number": "EAMJ-1234567",
+        "notes": "",
     }
+
+
+async def test_append_item_notes_keeps_other_fields(api, hb):
+    api.get(f"/entities/{ITEM_ID}").mock(return_value=reply("entity"))
+    updated = {**ENTITY, "notes": "Manual: https://example.test/eu2200i.pdf"}
+    route = api.put(f"/entities/{ITEM_ID}").mock(return_value=httpx.Response(200, json=updated))
+    item = await hb.append_item_notes(ITEM_ID, "Manual: https://example.test/eu2200i.pdf")
+    assert item.notes == "Manual: https://example.test/eu2200i.pdf"
+    body = json.loads(route.calls.last.request.content)
+    assert body["notes"] == "Manual: https://example.test/eu2200i.pdf"
+    assert body["id"] == ITEM_ID and body["assetId"] == "000-001"
+    assert (body["serialNumber"], body["manufacturer"]) == ("EAMJ-1234567", "Honda")
+    assert body["parentId"] == ENTITY["parent"]["id"]
+    assert body["entityTypeId"] == ENTITY["entityType"]["id"]
+    assert body["description"] == "Portable inverter generator"
 
 
 async def test_unknown_item_raises_key_error(api, hb):

@@ -69,6 +69,10 @@ async def test_live_round_trip(account, tmp_path):
         item = await hb.get_item(created["id"])
         assert item.manufacturer == "Honda" and item.asset_id
         assert (await hb.get_item_by_asset_id(item.asset_id)).id == item.id
+        noted = await hb.append_item_notes(item.id, "Manual: https://example.test/m.pdf")
+        noted = await hb.append_item_notes(item.id, "second line")
+        assert noted.notes == "Manual: https://example.test/m.pdf\nsecond line"
+        assert noted.model_dump(exclude={"notes"}) == item.model_dump(exclude={"notes"})
 
         src = tmp_path / "manual.pdf"
         src.write_bytes(PDF)

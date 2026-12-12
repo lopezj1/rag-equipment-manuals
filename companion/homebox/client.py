@@ -77,3 +77,10 @@ class HomeboxClient(Protocol):
     async def delete_maintenance(self, entry_id: str) -> None:
         """Delete a maintenance entry."""
         ...
+
+    async def append_item_notes(self, item_id: str, text: str) -> Item:
+        """Append a line to the item's notes (e.g. a manual's source URL) and return the item.
+
+        Other item fields are kept as they are.
+        """
+        ...

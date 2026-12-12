@@ -111,6 +111,15 @@ class FakeHomebox:
         self.maintenance[entry_id] = updated
         return updated
 
+    async def append_item_notes(self, item_id: str, text: str) -> Item:
+        item = self.items[item_id]
+        text = text.strip()
+        if text:
+            notes = item.notes.rstrip()
+            item = item.model_copy(update={"notes": f"{notes}\n{text}" if notes else text})
+            self.items[item_id] = item
+        return item
+
     async def get_item_by_asset_id(self, asset_id: str) -> Item | None:
         want = asset_id.replace("-", "")
         return next(

@@ -344,3 +344,10 @@ async def test_item_hooks_run_per_item_and_never_break_sync(sync, hb, indexer):
     report = await sync.run_once()
     assert sorted(seen) == sorted([a.id, b.id])
     assert report.error is None and len(indexer.calls) == 1
+
+
+async def test_fake_append_item_notes(hb):
+    item = _mower(hb)
+    assert (await hb.append_item_notes(item.id, "a")).notes == "a"
+    assert (await hb.append_item_notes(item.id, " b ")).notes == "a\nb"
+    assert (await hb.get_item(item.id)).model_number == "HRN216"
