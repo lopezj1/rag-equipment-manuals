@@ -3,3 +3,7 @@
 inputs/
 output*/
 rag_storage*/
+data/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
