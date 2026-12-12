@@ -64,3 +64,4 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+markers = ["homebox: needs a live Homebox (HOMEBOX_TEST_URL); skipped otherwise"]

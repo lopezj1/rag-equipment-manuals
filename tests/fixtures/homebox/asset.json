@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "json": {
+    "page": -1,
+    "pageSize": -1,
+    "total": 1,
+    "items": [
+      {
+        "id": "dc14b1a3-6bb1-499e-a66f-8edfa44a6606",
+        "assetId": "000-001",
+        "name": "Generator",
+        "description": "Portable inverter generator",
+        "quantity": 0,
+        "insured": false,
+        "archived": false,
+        "createdAt": "2026-12-12T14:58:16.232205119Z",
+        "updatedAt": "2026-12-12T14:58:16.239594383Z",
+        "purchasePrice": 0,
+        "parent": {
+          "id": "278d3adb-54fc-423a-94fd-afc0d9ef2e86",
+          "assetId": "",
+          "name": "Garage",
+          "description": "",
+          "quantity": 1,
+          "insured": false,
+          "archived": false,
+          "createdAt": "2026-12-12T14:58:16.056913637Z",
+          "updatedAt": "2026-12-12T14:58:16.056913732Z",
+          "purchasePrice": 0,
+          "tags": [],
+          "soldDate": ""
+        },
+        "entityType": {
+          "id": "25eb8b8e-2de7-44bb-918b-00018595d194",
+          "name": "Item",
+          "description": "",
+          "isLocation": false,
+          "icon": "",
+          "createdAt": "2026-12-12T14:58:16.071378753Z",
+          "updatedAt": "2026-12-12T14:58:16.071378839Z"
+        },
+        "tags": [],
+        "soldDate": ""
+      }
+    ]
+  }
+}

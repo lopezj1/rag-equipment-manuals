@@ -24,6 +24,8 @@ class Item(BaseModel):
     manufacturer: str | None = None
     model_number: str | None = None
     serial_number: str | None = None
+    #: Free-text notes of the item (Homebox ``notes``); e.g. where a manual was found.
+    notes: str = ""
 
 
 class Attachment(BaseModel):
@@ -36,6 +38,9 @@ class Attachment(BaseModel):
     type: str = "attachment"
     mime_type: str | None = None
     primary: bool = False
+    #: Changes exactly when the file's bytes change (Homebox: the content-addressed storage
+    #: path). ``None`` when unknown; the sync then compares content hashes after download.
+    fingerprint: str | None = None
 
 
 class MaintenanceEntryIn(BaseModel):

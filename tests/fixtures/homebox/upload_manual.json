@@ -1,0 +1,98 @@
+{
+  "status": 201,
+  "json": {
+    "parent": {
+      "id": "278d3adb-54fc-423a-94fd-afc0d9ef2e86",
+      "assetId": "",
+      "name": "Garage",
+      "description": "",
+      "quantity": 1,
+      "insured": false,
+      "archived": false,
+      "createdAt": "2026-12-12T14:58:16.056913637Z",
+      "updatedAt": "2026-12-12T14:58:16.056913732Z",
+      "purchasePrice": 0,
+      "entityType": {
+        "id": "4c1ce9cf-a9fb-4dcd-84b8-8159bb6a9008",
+        "name": "Location",
+        "description": "",
+        "isLocation": true,
+        "icon": "",
+        "createdAt": "2026-12-12T14:58:16.053216415Z",
+        "updatedAt": "2026-12-12T14:58:16.053216528Z"
+      },
+      "tags": [],
+      "soldDate": ""
+    },
+    "location": {
+      "id": "278d3adb-54fc-423a-94fd-afc0d9ef2e86",
+      "assetId": "",
+      "name": "Garage",
+      "description": "",
+      "quantity": 1,
+      "insured": false,
+      "archived": false,
+      "createdAt": "2026-12-12T14:58:16.056913637Z",
+      "updatedAt": "2026-12-12T14:58:16.056913732Z",
+      "purchasePrice": 0,
+      "entityType": {
+        "id": "4c1ce9cf-a9fb-4dcd-84b8-8159bb6a9008",
+        "name": "Location",
+        "description": "",
+        "isLocation": true,
+        "icon": "",
+        "createdAt": "2026-12-12T14:58:16.053216415Z",
+        "updatedAt": "2026-12-12T14:58:16.053216528Z"
+      },
+      "tags": [],
+      "soldDate": ""
+    },
+    "id": "dc14b1a3-6bb1-499e-a66f-8edfa44a6606",
+    "name": "Generator",
+    "description": "Portable inverter generator",
+    "quantity": 0,
+    "insured": false,
+    "archived": false,
+    "createdAt": "2026-12-12T14:58:16.232205119Z",
+    "updatedAt": "2026-12-12T14:58:16.239594383Z",
+    "purchasePrice": 0,
+    "entityType": {
+      "id": "25eb8b8e-2de7-44bb-918b-00018595d194",
+      "name": "Item",
+      "description": "",
+      "isLocation": false,
+      "icon": "",
+      "createdAt": "2026-12-12T14:58:16.071378753Z",
+      "updatedAt": "2026-12-12T14:58:16.071378839Z"
+    },
+    "tags": [],
+    "assetId": "000-001",
+    "syncChildEntityLocations": false,
+    "serialNumber": "EAMJ-1234567",
+    "modelNumber": "EU2200i",
+    "manufacturer": "Honda",
+    "lifetimeWarranty": false,
+    "warrantyExpires": "",
+    "warrantyDetails": "",
+    "purchaseDate": "",
+    "purchaseFrom": "",
+    "soldDate": "",
+    "soldTo": "",
+    "soldPrice": 0,
+    "soldNotes": "",
+    "notes": "",
+    "attachments": [
+      {
+        "id": "127393d2-4b5e-4611-bd07-dfd73dd0eb42",
+        "createdAt": "2026-12-12T14:58:16.254424785Z",
+        "updatedAt": "2026-12-12T14:58:16.254424904Z",
+        "type": "manual",
+        "primary": false,
+        "path": "1963937b-e8fc-4692-8824-4a80e73e0adf/documents/129fac9d6c3111095178f0d9ac1f55576c59daf4702dc64130d76c71006f8e57",
+        "title": "EU2200i manual.pdf",
+        "mimeType": "application/pdf"
+      }
+    ],
+    "fields": []
+  }
+}
